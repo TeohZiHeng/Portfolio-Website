@@ -4,6 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Teoh Zi Heng — Portfolio</title>
+<meta name="description" content="Teoh Zi Heng — Data Analyst &amp; BI specialist in Malaysia. Python, Power BI, Tableau, SQL and workflow automation." />
+<meta name="theme-color" content="#F3EFE4" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0A0A0A" media="(prefers-color-scheme: dark)" />
+<meta property="og:title" content="Teoh Zi Heng — Portfolio" />
+<meta property="og:description" content="Data Analyst &amp; BI specialist. Python, Power BI, Tableau and automation." />
+<meta property="og:image" content="avatar.png" />
+<link rel="icon" href="avatar.png" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -195,28 +202,72 @@ nav {
 html[data-theme="dark"] .theme-toggle .icon-sun  { opacity: 0; transform: rotate(90deg) scale(0.5); }
 html[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
 
-.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 4px; }
-.hamburger span { display: block; width: 22px; height: 1.5px; background: var(--text-main); transition: transform 0.25s var(--ease), opacity 0.25s var(--ease); }
+.hamburger {
+  display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  width: 40px; height: 40px; cursor: pointer; background: none; border: 1px solid var(--line); padding: 0;
+}
+.hamburger span { display: block; width: 18px; height: 1.5px; background: var(--text-main); transition: transform 0.3s var(--ease), opacity 0.2s var(--ease); }
+body.menu-open .hamburger span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+body.menu-open .hamburger span:nth-child(2) { opacity: 0; }
+body.menu-open .hamburger span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
 
+/* 全屏移动端菜单：大号衬线字 + 编号，与杂志风格统一 */
 .mobile-menu {
-  display: none; position: fixed; top: var(--nav-h); left: 0; right: 0;
-  background: var(--bg-main); border-bottom: 1px solid var(--line);
-  padding: 10px var(--gutter) 16px; flex-direction: column; z-index: 99;
-  box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+  position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0;
+  background: var(--bg-main);
+  padding: 18px 24px calc(28px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; z-index: 99;
+  overflow-y: auto; overscroll-behavior: contain;
+  opacity: 0; visibility: hidden; transform: translateY(-10px);
+  transition: opacity 0.3s var(--ease), transform 0.35s var(--ease), visibility 0s linear 0.35s;
 }
-.mobile-menu.open { display: flex; }
+.mobile-menu.open { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s var(--ease), transform 0.35s var(--ease), visibility 0s; }
 .mobile-menu button {
+  display: flex; align-items: baseline; gap: 16px;
   background: none; border: none; border-bottom: 1px solid var(--line); cursor: pointer;
-  font-family: var(--font-sans); font-size: 14.5px; font-weight: 500; color: var(--text-sub);
-  padding: 14px 4px; text-align: left; transition: color 0.25s var(--ease);
+  font-family: var(--font-serif); font-size: 26px; font-weight: 700; color: var(--text-main);
+  padding: 14px 2px; text-align: left; transition: color 0.25s var(--ease), padding-left 0.25s var(--ease);
+  opacity: 0; transform: translateY(10px);
 }
-.mobile-menu button:last-child { border-bottom: none; }
+.mobile-menu.open button { opacity: 1; transform: none; transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), color 0.25s var(--ease); }
+.mobile-menu.open button:nth-child(2) { transition-delay: 0.03s; }
+.mobile-menu.open button:nth-child(3) { transition-delay: 0.06s; }
+.mobile-menu.open button:nth-child(4) { transition-delay: 0.09s; }
+.mobile-menu.open button:nth-child(5) { transition-delay: 0.12s; }
+.mobile-menu.open button:nth-child(6) { transition-delay: 0.15s; }
+.mobile-menu.open button:nth-child(7) { transition-delay: 0.18s; }
+.mobile-menu button::before { content: attr(data-no); font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-mute); letter-spacing: 1px; min-width: 22px; }
 .mobile-menu button.active, .mobile-menu button:hover { color: var(--btn-color); }
+.mobile-menu button.active::before { color: var(--btn-color); }
+.mobile-menu-foot { margin-top: auto; padding-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
+.mobile-menu-foot a {
+  flex: 1 1 auto; text-align: center;
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  padding: 13px 14px; border: 1px solid var(--btn-color); color: var(--btn-color);
+}
+.mobile-menu-foot a.primary { background: var(--btn-color); color: var(--bg-main); }
+body.menu-open { overflow: hidden; }
+
+/* 顶部阅读进度条 */
+.scroll-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--btn-color); transform-origin: 0 50%; transform: scaleX(var(--progress, 0)); pointer-events: none; }
+nav.is-scrolled { box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
+
+/* 回到顶部 */
+.to-top {
+  position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 90;
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--text-main); color: var(--bg-main); border: none; cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0,0,0,0.2);
+  opacity: 0; visibility: hidden; transform: translateY(12px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s linear 0.3s, background 0.25s var(--ease);
+}
+.to-top.show { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s, background 0.25s var(--ease); }
+.to-top:hover { background: var(--btn-color); }
 
 /* =========================================================
    六、整体布局
 ========================================================= */
-.page-wrap { display: grid; grid-template-columns: 56px 1fr; max-width: 1180px; margin: 0 auto; padding-top: var(--nav-h); position: relative; z-index: 2; }
+.page-wrap { display: grid; grid-template-columns: 56px minmax(0, 1fr);max-width: 1180px; margin: 0 auto; padding-top: var(--nav-h); position: relative; z-index: 2; }
 .side-rail {
   border-right: 1px solid var(--line); display: flex; align-items: flex-start; justify-content: center;
   padding-top: 60px; position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h));
@@ -224,7 +275,7 @@ html[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: rotate
 }
 .side-rail-text { writing-mode: vertical-rl; font-family: var(--font-serif); font-size: 12px; letter-spacing: 3px; color: var(--text-mute); }
 
-main { padding: 0 var(--gutter) 0; max-width: 1020px; }
+main { padding: 0 var(--gutter) 0; max-width: 1020px; min-width: 0; }
 .view { display: none; }
 .view.active { display: block; }
 .section { padding: 64px 0 56px; border-bottom: 1px solid var(--line); }
@@ -262,8 +313,8 @@ main { padding: 0 var(--gutter) 0; max-width: 1020px; }
 
 .home-hero {
   display: grid;
-  grid-template-columns: 1.15fr 0.55fr 0.45fr;
-  gap: 30px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 28px;
   align-items: start;
   position: relative;
 }
@@ -309,149 +360,274 @@ main { padding: 0 var(--gutter) 0; max-width: 1020px; }
 .lang-bar-bg { height: 3px; background: var(--bg-sub); }
 .lang-bar-fill { height: 100%; background: var(--btn-color); transition: width 1s var(--ease); }
 
-/* —— 工牌挂绳（可拖拽 + 可拉伸） —— */
-.avatar-col { display: flex; flex-direction: column; align-items: center; gap: 0; position: relative; }
-
-.lanyard-sway-wrapper {
+/* =========================================================
+   工牌挂绳 LANYARD —— 物理模拟织带 + 可翻转工牌 + HIRE ME 信封
+   织带由 JS 的 Verlet 绳索模拟驱动（SVG 绘制），工牌为 HTML 元素
+========================================================= */
+.badge-zone {
   position: relative;
-  display: flex; flex-direction: column; align-items: center;
-  transform-origin: top center;
-  animation: lanyardSway 4.5s ease-in-out infinite;
-  padding-top: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px;
+  align-items: end;
+  column-gap: 6px;
+  z-index: 5;
 }
-@keyframes lanyardSway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
-.lanyard-sway-wrapper:hover { animation: lanyardSwayHover 1.6s ease-in-out infinite; }
-@keyframes lanyardSwayHover { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
-.lanyard-sway-wrapper.dragging { animation: none; transform: rotate(0deg); }
-
-/* 锚点：固定挂钉，始终停在顶端 */
-.lanyard-anchor {
-  width: 14px; height: 14px; border-radius: 50%;
-  background: var(--btn-color);
-  position: relative; z-index: 3;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-}
-
-/* 弹性挂绳：JS 会动态改变其 height 与 rotate 角度，模拟拉伸跟随效果 */
-.lanyard-cord {
-  position: absolute;
-  top: 23px; left: 50%;
-  width: 6px;
-  height: 88px;     /* 默认绳长 D，需与 JS 中的 CORD_DEFAULT_LENGTH 保持一致 */
-  background: repeating-linear-gradient(0deg, var(--btn-color) 0px, var(--btn-color) 3px, transparent 3px, transparent 7px);
-  border-radius: 3px;
-  transform-origin: top center;
-  transform: translateX(-50%) rotate(0deg);
-  z-index: 1;
-}
-.lanyard-cord.snapping-back { transition: height 0.5s var(--ease), transform 0.5s var(--ease); }
-
-/* 可拖拽的工牌本体（金属扣环 + 卡片） */
-.badge-card-wrap {
+.lanyard-stage {
+  --anchor-x: 0.5;
   position: relative;
-  z-index: 2;
-  margin-top: 88px;   /* 与绳子默认长度一致，让卡片自然垂在绳尾 */
-  cursor: grab;
+  height: 640px;
+  margin-top: -190px;          /* 织带向上延伸，像从页面顶部垂下 */
+  z-index: 2;                  /* 拖拽时工牌盖在信封上方 */
+  pointer-events: none;
+  user-select: none; -webkit-user-select: none;
+}
+.lanyard-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.strap-edge   { fill: none; stroke: color-mix(in srgb, var(--btn-color) 62%, #000); stroke-width: 17; stroke-linecap: butt; stroke-linejoin: round; }
+.strap-base   { fill: none; stroke: var(--btn-color); stroke-width: 15; stroke-linecap: butt; stroke-linejoin: round; }
+.strap-stitch { fill: none; stroke: color-mix(in srgb, var(--bg-main) 70%, transparent); stroke-width: 12.6; stroke-dasharray: 3 2.4; stroke-linejoin: round; }
+.strap-top    { fill: none; stroke: var(--btn-color); stroke-width: 10.6; stroke-linejoin: round; }
+.strap-text   { font-family: var(--font-mono); font-size: 7.6px; font-weight: 700; letter-spacing: 2.1px; fill: var(--bg-main); dominant-baseline: central; }
+
+/* —— 工牌本体 —— */
+.badge {
+  --badge-w: 220px;
+  position: absolute; left: 0; top: 0;
+  width: var(--badge-w);
+  transform-origin: 50% 0;
+  pointer-events: auto;
   touch-action: none;
-  user-select: none;
+  cursor: grab;
+  will-change: transform;
+  outline: none;
+  opacity: 0;                     /* JS 初始化后显示 */
+  transition: opacity 0.4s var(--ease);
 }
-.badge-card-wrap.dragging { cursor: grabbing; }
-.badge-card-wrap.snapping-back { transition: transform 0.5s var(--ease); }
+.badge.is-ready { opacity: 1; }
+.badge.is-dragging { cursor: grabbing; }
+.badge:focus-visible .badge-face { box-shadow: 0 0 0 3px var(--btn-color), 0 18px 40px rgba(0,0,0,0.22); }
 
-.lanyard-clip {
-  width: 26px; height: 26px; border: 3px solid #A8A28E; border-radius: 50%;
-  background: var(--bg-main); margin: 0 auto -13px; position: relative; z-index: 2;
-  box-shadow: inset 0 0 0 2px var(--bg-main), 0 1px 2px rgba(0,0,0,0.25);
+/* 金属扣（不随卡片翻转） */
+.badge-clip { display: block; width: 30px; height: 46px; margin: -7px auto 0; position: relative; z-index: 3; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
+
+.badge-inner {
+  position: relative;
+  margin-top: -14px;
+  transform-style: preserve-3d;
+  transition: transform 0.75s var(--ease);
 }
-.badge-card {
-  width: 100%; max-width: 230px; background: var(--surface); border: 1px solid var(--line);
-  border-radius: 10px; padding: 18px 18px 20px; box-shadow: 0 14px 28px rgba(0,0,0,0.18); position: relative;
+.badge.is-flipped .badge-inner { transform: rotateY(180deg); }
+
+.badge-face {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 18px 40px rgba(0,0,0,0.22), 0 3px 8px rgba(0,0,0,0.12);
 }
-.badge-card::before {
-  content: ''; position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  width: 14px; height: 14px; background: var(--bg-main); border: 1px solid var(--line); border-radius: 50%;
+.badge-face::after {               /* 随摆动移动的光泽 */
+  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.28) 45%, transparent 60%);
+  background-size: 260% 100%;
+  background-position: var(--sheen, 50%) 0;
+  mix-blend-mode: soft-light;
 }
-.badge-photo-frame { width: 100%; aspect-ratio: 3/4; border: 1px solid var(--line); background: var(--bg-sub); position: relative; overflow: hidden; margin-top: 14px; }
-#avatar-img { width: 100%; height: 100%; object-fit: cover; display: none; }
-.avatar-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--text-mute); }
-.avatar-placeholder .ph-mark { font-family: var(--font-serif); font-size: 32px; font-weight: 700; color: var(--text-sub); }
-.avatar-placeholder .ph-hint { font-size: 9.5px; letter-spacing: 0.5px; text-align: center; line-height: 1.6; padding: 0 14px; }
-.badge-photo-frame::before, .badge-photo-frame::after { content: ''; position: absolute; width: 12px; height: 12px; border: 1px solid var(--text-mute); opacity: 0.5; }
-.badge-photo-frame::before { top: 7px; left: 7px; border-right: none; border-bottom: none; }
-.badge-photo-frame::after  { bottom: 7px; right: 7px; border-left: none; border-top: none; }
-.badge-info { text-align: center; margin-top: 14px; }
-.badge-name { font-family: var(--font-serif); font-size: 14px; font-weight: 700; color: var(--text-main); letter-spacing: 0.5px; }
-.badge-role { font-size: 9.5px; color: var(--text-mute); letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; }
-.badge-strip { height: 8px; background: repeating-linear-gradient(90deg, var(--text-main) 0px, var(--text-main) 2px, transparent 2px, transparent 4px); margin-top: 12px; opacity: 0.35; }
+.badge-front { background: var(--surface); border: 1px solid var(--line); }
+.badge-back  { position: absolute; inset: 0; transform: rotateY(180deg); background: var(--text-main); color: var(--bg-main); border: 1px solid var(--text-main); }
+.badge:not(.is-flipped) .badge-back,
+.badge.is-flipped .badge-front { pointer-events: none; }
 
-.avatar-caption { font-size: 11px; color: var(--text-mute); text-align: center; letter-spacing: 0.5px; margin-top: 16px; }
-.drag-hint { font-size: 10px; color: var(--text-mute); text-align: center; margin-top: 6px; letter-spacing: 0.3px; display: flex; align-items: center; justify-content: center; gap: 5px; }
-.drag-hint svg { flex-shrink: 0; animation: hintBounce 1.8s ease-in-out infinite; }
-@keyframes hintBounce { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+/* 卡孔（扣子穿过的位置） */
+.badge-slot {
+  position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
+  width: 34px; height: 8px; border-radius: 6px;
+  background: var(--bg-main);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
+  z-index: 2;
+}
 
-/* —— “HIRE ME” 信封：独立一栏，与工牌平行，位置更靠右 —— */
-.envelope-col { display: flex; flex-direction: column; align-items: center; margin-top: 150px; }
-.hire-envelope { width: 100%; max-width: 168px; position: relative; }
+.badge-head {
+  position: relative;
+  background: var(--text-main); color: var(--bg-main);
+  padding: 24px 14px 9px;
+  display: flex; justify-content: space-between; align-items: center;
+  font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 1.6px;
+}
+.badge-head .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--btn-color); margin-right: 6px; vertical-align: 1px; }
+.badge-head .yr { color: var(--btn-color); }
 
-/* 航空邮件风格的斜纹边框，呼应 Gallery 的旅行/邮戳主题 */
+.badge-body { padding: 12px 14px 12px; }
+.badge-photo {
+  position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden;
+  background: var(--bg-sub); border: 1px solid var(--line);
+}
+#avatar-img { width: 100%; height: 100%; object-fit: cover; display: none; -webkit-user-drag: none; pointer-events: none; }
+.avatar-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.avatar-placeholder .ph-mark { font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--text-sub); }
+.badge-photo-tag {
+  position: absolute; left: 8px; bottom: 8px;
+  font-family: var(--font-mono); font-size: 8px; font-weight: 700; letter-spacing: 1.2px;
+  background: var(--btn-color); color: var(--bg-main); padding: 3px 7px; border-radius: 3px;
+}
+
+.badge-name { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--text-main); line-height: 1.15; margin-top: 11px; letter-spacing: -0.2px; }
+.badge-role { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--btn-color); margin-top: 3px; }
+
+.badge-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.badge-meta div { min-width: 0; }
+.badge-meta .full { grid-column: 1 / -1; }
+.badge-meta dt { font-family: var(--font-mono); font-size: 7.5px; font-weight: 700; letter-spacing: 1.3px; color: var(--text-mute); line-height: 1.3; }
+.badge-meta dd { font-size: 11.5px; font-weight: 700; color: var(--text-main); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--btn-color); margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 0 0 color-mix(in srgb, var(--btn-color) 60%, transparent); animation: statusPulse 2s ease-out infinite; }
+@keyframes statusPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--btn-color) 55%, transparent); } 80%, 100% { box-shadow: 0 0 0 7px transparent; } }
+
+.badge-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 11px; }
+.badge-barcode { display: block; height: 24px; flex: 1; min-width: 0; color: var(--text-main); }
+.badge-barcode-id { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 1.5px; color: var(--text-mute); margin-top: 3px; }
+.badge-flip-hint { font-family: var(--font-mono); font-size: 8px; font-weight: 700; letter-spacing: 1px; color: var(--text-mute); white-space: nowrap; padding-bottom: 12px; }
+
+/* 背面：联系方式 */
+.badge-back-inner { position: absolute; inset: 0; padding: 32px 16px 14px; display: flex; flex-direction: column; }
+.badge-back .badge-slot { background: var(--bg-main); }
+.badge-back-label { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: color-mix(in srgb, var(--bg-main) 55%, transparent); }
+.badge-back-label .slash { color: var(--btn-color); }
+.badge-back-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; line-height: 1.2; margin-top: 10px; }
+.badge-back-title em { color: var(--btn-color); font-style: normal; }
+.badge-back-sub { font-size: 11px; line-height: 1.6; color: color-mix(in srgb, var(--bg-main) 70%, transparent); margin-top: 8px; }
+.badge-links { display: flex; flex-direction: column; gap: 7px; margin-top: auto; }
+.badge-link {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--bg-main) 28%, transparent); border-radius: 8px;
+  color: var(--bg-main); cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+.badge-link:hover, .badge-link:focus-visible { background: var(--btn-color); border-color: var(--btn-color); color: var(--text-main); outline: none; }
+html[data-theme="dark"] .badge-link:hover, html[data-theme="dark"] .badge-link:focus-visible { color: #0A0A0A; }
+.badge-link.primary { background: var(--btn-color); border-color: var(--btn-color); color: var(--bg-main); }
+html[data-theme="dark"] .badge-link.primary { color: #0A0A0A; }
+.badge-back-foot { display: flex; justify-content: space-between; margin-top: 12px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 1.2px; color: color-mix(in srgb, var(--bg-main) 45%, transparent); }
+
+/* 提示语 */
+.drag-hint {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.4px; color: var(--text-mute);
+  text-align: center; margin-top: 22px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+}
+.drag-hint kbd { font-family: inherit; font-size: 9.5px; font-weight: 700; color: var(--text-main); border: 1px solid var(--line); border-bottom-width: 2px; padding: 1px 6px; border-radius: 4px; background: var(--surface); }
+.drag-hint .sep { color: var(--btn-color); }
+
+/* —— HIRE ME 信封 —— */
+.envelope-col { display: flex; flex-direction: column; align-items: center; margin-bottom: 64px; position: relative; z-index: 1; }
+.hire-envelope { width: 100%; max-width: 150px; position: relative; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.hire-envelope:focus-visible .envelope-airmail-frame { box-shadow: 0 0 0 3px var(--btn-color); }
 .envelope-airmail-frame {
   padding: 5px;
   background: repeating-linear-gradient(45deg, var(--btn-color) 0 9px, var(--bg-main) 9px 18px, var(--btn-color) 18px 27px, var(--bg-sub) 27px 36px);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.1);
 }
 .envelope-body {
-  background: var(--surface);
+  position: relative; height: 96px;
+  background: color-mix(in srgb, var(--surface) 70%, var(--bg-sub));
   border: 1.5px solid var(--text-main);
-  position: relative;
-  height: 92px;
-  overflow: hidden;
-  display: flex; align-items: center; justify-content: center;
-  transition: border-color 0.3s var(--ease), background 0.3s var(--ease), transform 0.3s var(--ease);
+  perspective: 500px;
+}
+.envelope-letter {
+  position: absolute; left: 10px; right: 10px; top: 10px; height: 74px;
+  background: var(--surface); border: 1px solid var(--line);
+  padding: 10px 10px 0; display: flex; flex-direction: column; gap: 6px;
+  transition: transform 0.45s var(--ease);
+  z-index: 1;
+}
+.envelope-letter span { display: block; height: 3px; background: var(--line); border-radius: 2px; }
+.envelope-letter span:nth-child(1) { width: 60%; background: var(--btn-color); opacity: 0.7; }
+.envelope-letter span:nth-child(3) { width: 75%; }
+.envelope-pocket {
+  position: absolute; inset: 0; z-index: 2;
+  background: var(--surface);
+  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+}
+.envelope-pocket::before {          /* 口袋的折线阴影 */
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom right, transparent 49.3%, var(--line) 49.6%, transparent 50.2%) left / 50% 100% no-repeat,
+              linear-gradient(to bottom left, transparent 49.3%, var(--line) 49.6%, transparent 50.2%) right / 50% 100% no-repeat;
 }
 .envelope-flap {
-  position: absolute; top: 0; left: 0; right: 0; height: 0; width: 100%;
-  border-left: 84px solid transparent;
-  border-right: 84px solid transparent;
-  border-top: 46px solid var(--bg-sub);
-  transition: transform 0.4s var(--ease), border-top-color 0.3s var(--ease);
+  position: absolute; left: 0; right: 0; top: 0; height: 60%;
+  background: var(--bg-sub);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
   transform-origin: top center;
+  transition: transform 0.45s var(--ease), background 0.3s var(--ease);
+  z-index: 3;
 }
-/* 圆形邮戳印章：内含 HIRE ME，模拟邮局戳印的虚边效果 */
 .envelope-stamp {
-  width: 64px; height: 64px;
+  position: absolute; right: 8px; bottom: 7px; z-index: 4;
+  width: 50px; height: 50px; border-radius: 50%;
   border: 2px dashed var(--btn-color);
-  border-radius: 50%;
   display: flex; align-items: center; justify-content: center;
-  transform: rotate(-9deg);
-  z-index: 2;
-  background: color-mix(in srgb, var(--btn-color) 8%, transparent);
+  transform: rotate(-12deg);
+  background: color-mix(in srgb, var(--btn-color) 10%, var(--surface));
+  transition: transform 0.3s var(--ease);
 }
-.envelope-stamp .stamp-text {
-  font-family: var(--font-serif);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  color: var(--btn-color);
-  text-align: center;
-  line-height: 1.25;
-}
+.envelope-stamp .stamp-text { font-family: var(--font-serif); font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: var(--btn-color); text-align: center; line-height: 1.15; }
 .envelope-caption { text-align: center; margin-top: 10px; }
 .envelope-caption .env-title { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: var(--text-main); }
-.envelope-caption .env-sub { font-size: 9.5px; color: var(--text-mute); margin-top: 3px; }
+.envelope-caption .env-sub { font-size: 10px; color: var(--text-mute); margin-top: 2px; }
 
-.hire-envelope.drop-ready .envelope-body { border-color: var(--btn-color); background: var(--bg-sub); transform: scale(1.08); }
-.hire-envelope.opened .envelope-flap { transform: rotateX(180deg); border-top-color: var(--btn-color); }
+.hire-envelope:hover .envelope-airmail-frame { transform: translateY(-3px) rotate(-1deg); }
+.hire-envelope.drop-ready .envelope-airmail-frame { transform: scale(1.08) rotate(-2deg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-color) 45%, transparent), 0 16px 34px rgba(0,0,0,0.18); }
+.hire-envelope.drop-ready .envelope-flap,
+.hire-envelope.is-open .envelope-flap { transform: rotateX(180deg); background: var(--btn-color); z-index: 0; }
+.hire-envelope.drop-ready .envelope-letter,
+.hire-envelope.is-open .envelope-letter { transform: translateY(-26px); }
+.hire-envelope.is-sealed .envelope-letter { transform: translateY(0); }
+.hire-envelope.is-sealed .envelope-stamp { animation: stampThump 0.5s var(--ease); }
+@keyframes stampThump { 0% { transform: rotate(-12deg) scale(1.6); opacity: 0; } 60% { transform: rotate(-12deg) scale(0.9); opacity: 1; } 100% { transform: rotate(-12deg) scale(1); } }
+.hire-envelope.is-sealed .envelope-airmail-frame { animation: envWiggle 0.6s var(--ease); }
+@keyframes envWiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-3deg) translateY(-4px); } 60% { transform: rotate(2deg); } }
+
+/* 小提示 toast */
+.toast {
+  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 300;
+  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+  background: var(--text-main); color: var(--bg-main);
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
+  padding: 11px 18px; border-left: 3px solid var(--btn-color);
+  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  max-width: calc(100vw - 32px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 @media (max-width: 1080px) {
-  .home-hero { grid-template-columns: 1fr 0.55fr 0.45fr; }
+  .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); }
 }
 @media (max-width: 900px) {
-  .home-hero { grid-template-columns: 1fr; gap: 32px; }
-  .avatar-col { order: -1; }
-  .home-name { font-size: clamp(40px, 11vw, 56px); }
-  /* 移动端：工牌与信封并排显示在文字上方，呼应"平行"摆放的设计意图 */
-  .badge-envelope-row { display: flex; flex-direction: row; align-items: flex-start; justify-content: center; gap: 28px; flex-wrap: wrap; }
-  .avatar-col { max-width: 220px; }
-  .envelope-col { margin-top: 60px; max-width: 150px; }
+  /* 单栏：名字 → 工牌 → 简介，手机上先看到名字 */
+  .home-hero { display: flex; flex-direction: column; gap: 0; }
+  .hero-text { display: contents; }
+  .home-name { order: 1; font-size: clamp(42px, 12vw, 60px); }
+  .home-role { order: 2; }
+  .badge-zone { order: 3; width: 100%; max-width: 480px; margin: 0 auto 28px; }
+  .home-bio { order: 4; }
+  .contact-list { order: 5; }
+  .home-cta-row { order: 6; }
+  .lang-block { order: 7; }
+  .lanyard-stage { margin-top: -24px; height: 560px; }
+  .envelope-col { margin-bottom: 40px; }
+}
+@media (max-width: 560px) {
+  .badge-zone { grid-template-columns: 1fr; max-width: 360px; }
+  .lanyard-stage { height: 540px; }
+  .badge { --badge-w: 196px; }
+  .badge-photo { aspect-ratio: 6 / 5; }
+  .badge-photo img { object-position: 50% 30%; }
+  .badge-name { font-size: 18px; }
+  .envelope-col { margin: 18px 0 0; }
+  .hire-envelope { max-width: 190px; }
+  .envelope-body { height: 84px; }
+  .envelope-letter { height: 60px; }
 }
 
 /* 跑马灯滚动条：advanced portfolio 标志性元素，呼应深色插页语言 */
@@ -524,7 +700,18 @@ main { padding: 0 var(--gutter) 0; max-width: 1020px; }
 /* =========================================================
    十、经历
 ========================================================= */
-.article-item { display: grid; grid-template-columns: 110px 1fr; gap: 32px; padding: 36px 0; border-bottom: 1px solid var(--line); }
+.article-item { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 32px; padding: 36px 0; border-bottom: 1px solid var(--line); position: relative; }
+.article-content { position: relative; }
+@media (min-width: 901px) {
+  /* 桌面端：时间轴竖线 + 节点 */
+  .article-content { padding-left: 32px; border-left: 1px solid var(--line); }
+  .article-content::before {
+    content: ''; position: absolute; left: -6px; top: 9px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--bg-main); border: 2px solid var(--btn-color);
+    transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease);
+  }
+  .article-item:hover .article-content::before { background: var(--btn-color); box-shadow: 0 0 0 5px color-mix(in srgb, var(--btn-color) 18%, transparent); }
+}
 .article-item:first-child { padding-top: 0; }
 .article-item:last-child { border-bottom: none; padding-bottom: 0; }
 .article-date { font-family: var(--font-mono); font-size: 13px; color: var(--text-mute); line-height: 1.6; padding-top: 6px; }
@@ -559,10 +746,10 @@ main { padding: 0 var(--gutter) 0; max-width: 1020px; }
 .article-bullet .hl {
   color: var(--btn-color);
   font-weight: 700;
-
-  /* 重点：黄色短语内部不换行 */
-  white-space: nowrap;
 }
+/* 只有短词组不换行；长句可以换行，避免手机上溢出 */
+.hl-nowrap { white-space: nowrap; }
+.article-bullets { display: flex; flex-direction: column; gap: 12px; }
 .article-tags { display: flex; flex-wrap: wrap; gap: 8px; }
 .article-tags {
   margin-top: 24px;
@@ -603,9 +790,14 @@ main { padding: 0 var(--gutter) 0; max-width: 1020px; }
 .skill-level { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-mute); letter-spacing: 0.5px; }
 .skill-bar-bg { height: 2px; background: var(--bg-sub); }
 .skill-bar-fill { height: 100%; background: var(--btn-color); transition: width 1s var(--ease); }
-.tools-cloud { display: flex; flex-wrap: wrap; gap: 10px; }
-.tool-tag { font-size: 12.5px; font-weight: 500; color: var(--text-sub); border-bottom: 1px solid var(--line); padding: 4px 0 4px 0; margin-right: 4px; transition: color 0.25s var(--ease), border-color 0.25s var(--ease); }
-.tool-tag:hover { color: var(--btn-color); border-color: var(--btn-color); }
+.tools-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+.tool-tag {
+  font-size: 12.5px; font-weight: 500; color: var(--text-sub);
+  border: 1px solid var(--line); background: var(--surface);
+  padding: 6px 12px; border-radius: 999px;
+  transition: color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.tool-tag:hover { color: var(--btn-color); border-color: var(--btn-color); transform: translateY(-2px); }
 
 @media (max-width: 900px) { .skills-grid { grid-template-columns: 1fr; } .skill-group { border-right: none; } }
 
@@ -615,7 +807,9 @@ main { padding: 0 var(--gutter) 0; max-width: 1020px; }
 .achieve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 36px; }
 .achieve-card { display: flex; flex-direction: column; }
 .achieve-photo-frame { width: 100%; aspect-ratio: 4/3; background: var(--bg-sub); border: 1px solid var(--line); position: relative; overflow: hidden; margin-bottom: 16px; }
-.achieve-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: none; }
+.achieve-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: none; transition: transform 0.7s var(--ease), filter 0.5s var(--ease); }
+.achieve-card:hover .achieve-photo-frame img { transform: scale(1.05); }
+.achieve-photo-frame::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-main) 6%, transparent); pointer-events: none; }
 .achieve-photo-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-mute); text-align: center; padding: 0 16px; }
 .achieve-photo-placeholder .ph-icon { font-size: 26px; opacity: 0.6; }
 .achieve-photo-placeholder .ph-filename { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--btn-color); letter-spacing: 0.5px; background: var(--bg-main); padding: 3px 10px; border: 1px dashed var(--text-mute); }
@@ -832,21 +1026,56 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
 /* =========================================================
    十七、响应式总适配
 ========================================================= */
-@media (max-width: 900px) { .page-wrap { grid-template-columns: 1fr; } .side-rail { display: none; } main { padding: 0 20px; } }
-@media (max-width: 700px) {
-  nav { padding: 0 16px; }
+@media (max-width: 960px) {
+  /* 7 个导航按钮在中等宽度放不下 → 提前切换为汉堡菜单 */
   .nav-links { display: none; }
   .hamburger { display: flex; }
+}
+@media (max-width: 900px) {
+  :root { --gutter: 20px; }
+  .page-wrap { grid-template-columns: minmax(0, 1fr); }
+  .side-rail { display: none; }
+  .section { padding: 52px 0 44px; }
+  .sec-header { margin-bottom: 32px; }
+}
+@media (max-width: 700px) {
+  :root { --nav-h: 64px; }
+  nav { padding: 0 16px; }
+  .nav-logo { font-size: 17px; }
+  .theme-toggle { width: 40px; height: 40px; }
+  .typewriter-line { min-height: 3.3em; font-size: 15px; }
   .home-cta-row { flex-direction: column; }
-  .cta-btn { justify-content: center; }
-  .stats-row { grid-template-columns: 1fr; }
-  .stat-card { border-right: none; border-bottom: 1px solid var(--line); padding: 18px 0; }
+  .cta-btn { justify-content: center; padding: 15px 24px; }
+  .contact-row { padding: 6px 0 10px; font-size: 14px; max-width: none; }
+  .stats-row { grid-template-columns: 1fr; margin-top: 36px; }
+  .stat-card { display: flex; align-items: center; gap: 18px; border-right: none; border-bottom: 1px solid var(--line); padding: 16px 0; }
   .stat-card:first-child { padding-top: 0; }
   .stat-card:last-child { border-bottom: none; padding-bottom: 0; }
-  .sec-title { font-size: 28px; }
-  .sec-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+  .stat-num { font-size: 34px; min-width: 92px; margin-bottom: 0; }
+  .sec-title { font-size: 30px; }
+  .sec-header { flex-direction: row; align-items: flex-end; gap: 12px; }
+  .about-dark { padding: 40px var(--gutter); margin: 0 calc(-1 * var(--gutter)) 36px; }
+  .about-body { gap: 10px; }
+  .trait-card { padding: 22px 20px; }
+  .article-item { padding: 28px 0; }
+  .article-org { font-size: 22px; }
+  .edu-card { padding: 26px 22px; }
+  .skills-grid { border-left: none; }
+  .skill-group { padding: 24px 0; }
+  .skill-row { gap: 12px; }
+  .skill-name { font-size: 13px; line-height: 1.5; }
+  .skill-level { flex-shrink: 0; }
+  .portfolio-category-card { min-height: 0; padding: 22px; }
+  .portfolio-card-title { margin-top: 28px; }
 }
 @media (max-width: 420px) { .home-bio::first-letter { font-size: 32px; } }
+
+/* 无障碍：用户偏好减少动态效果时，关闭装饰性动画 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .ticker-track, .status-dot, .tw-cursor { animation: none; }
+  .reveal { transition: none; opacity: 1; transform: none; }
+}
 </style>
 </head>
 
@@ -877,25 +1106,35 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
       <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
     </button>
 
-    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+    <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu">
       <span></span><span></span><span></span>
     </button>
   </div>
+  <span class="scroll-progress" id="scrollProgress" aria-hidden="true"></span>
 </nav>
 
-<div class="mobile-menu" id="mobileMenu">
-  <button class="active" onclick="goToSection('home', this); closeMobileMenu()">Home</button>
-  <button onclick="goToSection('about', this); closeMobileMenu()">About Me</button>
-  <button onclick="goToSection('experience', this); closeMobileMenu()">Experience</button>
-  <button onclick="goToSection('education', this); closeMobileMenu()">Education</button>
-  <button onclick="goToSection('skills', this); closeMobileMenu()">Skills</button>
-  <button onclick="goToSection('portfolio', this); closeMobileMenu()">Portfolio</button>
-  <button onclick="goToSection('achievements', this); closeMobileMenu()">Achievements</button>
+<div class="mobile-menu" id="mobileMenu" aria-hidden="true">
+  <button class="active" data-no="01" onclick="goToSection('home', this); closeMobileMenu()">Home</button>
+  <button data-no="02" onclick="goToSection('about', this); closeMobileMenu()">About Me</button>
+  <button data-no="03" onclick="goToSection('experience', this); closeMobileMenu()">Experience</button>
+  <button data-no="04" onclick="goToSection('education', this); closeMobileMenu()">Education</button>
+  <button data-no="05" onclick="goToSection('skills', this); closeMobileMenu()">Skills</button>
+  <button data-no="06" onclick="goToSection('portfolio', this); closeMobileMenu()">Portfolio</button>
+  <button data-no="07" onclick="goToSection('achievements', this); closeMobileMenu()">Achievements</button>
+  <div class="mobile-menu-foot">
+    <a class="primary" href="mailto:teohziheng2002@gmail.com">Email me</a>
+    <a href="https://www.linkedin.com/in/zihengteoh" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="resume.pdf" download="Teoh_Zi_Heng_Resume.pdf">Resume</a>
+  </div>
 </div>
+
+<button class="to-top" id="toTop" aria-label="Back to top" onclick="goToSection('home')">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+</button>
 
 <div class="page-wrap">
 
-  <div class="side-rail"><span class="side-rail-text">PORTFOLIO — 2025 EDITION</span></div>
+  <div class="side-rail"><span class="side-rail-text">PORTFOLIO — <span data-year>2026</span> EDITION</span></div>
 
   <main>
 
@@ -913,7 +1152,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
 
         <div class="home-hero">
           <!-- 左：文字区块 -->
-          <div>
+          <div class="hero-text">
             <h1 class="home-name reveal reveal-delay-1">Teoh<br><em>Zi Heng</em></h1>
             <p class="home-role reveal reveal-delay-2">Aspiring Data Analyst &amp; Business Intelligence Specialist</p>
             <p class="home-bio reveal reveal-delay-2">
@@ -958,50 +1197,113 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
             </div>
           </div>
 
-          <!-- 中：可拖拽工牌 -->
-          <div class="avatar-col reveal reveal-delay-2">
-            <div class="lanyard-sway-wrapper" id="lanyardSwayWrapper">
-              <div class="lanyard-anchor"></div>
-              <div class="lanyard-cord" id="lanyardCord"></div>
-              <div class="badge-card-wrap" id="badgeCardWrap">
-                <div class="lanyard-clip"></div>
-                <div class="badge-card" id="badgeCard">
-                  <div class="badge-photo-frame">
-                    <img id="avatar-img" alt="Teoh Zi Heng" />
-                    <div class="avatar-placeholder" id="avatar-placeholder">
-                      <span class="ph-mark">TZH</span>
-                      <span class="ph-hint">【占位头像】<br>请将照片命名为<br>avatar.png / .jpg / .jpeg<br>放入本文件同一目录</span>
+          <!-- 右：物理挂绳工牌 + HIRE ME 信封 -->
+          <div class="badge-zone reveal reveal-delay-2">
+            <div class="lanyard-stage" id="lanyardStage">
+              <svg class="lanyard-svg" id="lanyardSvg" aria-hidden="true">
+                <defs>
+                  <linearGradient id="strapFadeGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="90">
+                    <stop offset="0" stop-color="#000" /><stop offset="1" stop-color="#fff" />
+                  </linearGradient>
+                  <mask id="strapFade" maskUnits="userSpaceOnUse" x="-4000" y="-4000" width="8000" height="8000">
+                    <rect x="-4000" y="-4000" width="8000" height="8000" fill="url(#strapFadeGrad)" />
+                  </mask>
+                </defs>
+                <g mask="url(#strapFade)">
+                  <g class="strap" data-side="R">
+                    <path class="strap-edge" /><path class="strap-base" /><path class="strap-stitch" /><path class="strap-top" id="strapPathR" />
+                    <text class="strap-text"><textPath href="#strapPathR" startOffset="14">TEOH ZI HENG ✦ DATA ANALYST ✦ TEOH ZI HENG ✦ DATA ANALYST ✦ TEOH ZI HENG ✦ DATA ANALYST ✦</textPath></text>
+                  </g>
+                  <g class="strap" data-side="L">
+                    <path class="strap-edge" /><path class="strap-base" /><path class="strap-stitch" /><path class="strap-top" id="strapPathL" />
+                    <text class="strap-text"><textPath href="#strapPathL" startOffset="40">OPEN TO WORK ✦ PYTHON ✦ POWER BI ✦ TABLEAU ✦ SQL ✦ OPEN TO WORK ✦ PYTHON ✦ POWER BI ✦</textPath></text>
+                  </g>
+                </g>
+              </svg>
+
+              <div class="badge" id="badge" tabindex="0" role="button" aria-label="Staff pass. Drag it into the envelope to email me, or press Enter to flip it.">
+                <!-- 金属扣 -->
+                <svg class="badge-clip" viewBox="0 0 30 46" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0" stop-color="#8d8a84" /><stop offset="0.35" stop-color="#f4f2ee" />
+                      <stop offset="0.6" stop-color="#b7b3ab" /><stop offset="1" stop-color="#76736d" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="15" cy="7" r="5.2" fill="none" stroke="url(#metalGrad)" stroke-width="2.6" />
+                  <rect x="12" y="11.5" width="6" height="5" rx="1.2" fill="url(#metalGrad)" />
+                  <rect x="8" y="16" width="14" height="19" rx="6" fill="url(#metalGrad)" />
+                  <rect x="11.5" y="20" width="7" height="2" rx="1" fill="#6c6963" opacity="0.6" />
+                  <path d="M10 33 h10 v6 a3 3 0 0 1 -3 3 h-4 a3 3 0 0 1 -3 -3 z" fill="url(#metalGrad)" />
+                </svg>
+
+                <div class="badge-inner">
+                  <!-- 正面 -->
+                  <div class="badge-face badge-front">
+                    <span class="badge-slot"></span>
+                    <div class="badge-head"><span><span class="dot"></span>STAFF PASS</span><span class="yr" data-year>2026</span></div>
+                    <div class="badge-body">
+                      <div class="badge-photo">
+                        <img id="avatar-img" alt="Teoh Zi Heng" draggable="false" />
+                        <div class="avatar-placeholder" id="avatar-placeholder"><span class="ph-mark">TZH</span></div>
+                        <span class="badge-photo-tag">ALL ACCESS</span>
+                      </div>
+                      <div class="badge-name">Teoh Zi Heng</div>
+                      <div class="badge-role">Data Analyst · BI</div>
+                      <dl class="badge-meta">
+                        <div><dt>ID NO.</dt><dd>TZH-0225</dd></div>
+                        <div><dt>BASED IN</dt><dd>Malaysia</dd></div>
+                        <div class="full"><dt>STATUS</dt><dd><span class="status-dot"></span>Open to work</dd></div>
+                      </dl>
+                      <div class="badge-foot">
+                        <div style="flex:1;min-width:0">
+                          <svg class="badge-barcode" id="badgeBarcode" preserveAspectRatio="none" aria-hidden="true"></svg>
+                          <div class="badge-barcode-id">TZH·0225·DA·2026</div>
+                        </div>
+                        <span class="badge-flip-hint">TAP ↻</span>
+                      </div>
                     </div>
                   </div>
-                  <div class="badge-info">
-                    <div class="badge-name">TEOH ZI HENG</div>
-                    <div class="badge-role">Data Analyst</div>
-                  </div>
-                  <div class="badge-strip"></div>
-                </div>
-              </div>
-            </div>
-            <p class="avatar-caption">FIG. 01 — STAFF PASS</p>
-            <p class="drag-hint">
-              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-              Drag my badge into the envelope
-            </p>
-          </div>
 
-          <!-- 右：HIRE ME 信封（独立列，与工牌平行，位置更靠右） -->
-          <div class="envelope-col reveal reveal-delay-2">
-            <div class="hire-envelope" id="hireEnvelope">
-              <div class="envelope-airmail-frame">
-                <div class="envelope-body">
-                  <div class="envelope-flap"></div>
-                  <div class="envelope-stamp"><span class="stamp-text">HIRE<br>ME</span></div>
+                  <!-- 背面 -->
+                  <div class="badge-face badge-back">
+                    <span class="badge-slot"></span>
+                    <div class="badge-back-inner">
+                      <p class="badge-back-label"><span class="slash">//</span> back of pass</p>
+                      <p class="badge-back-title">Let's turn your data into <em>decisions.</em></p>
+                      <p class="badge-back-sub">Open to Data Analyst, BI &amp; automation roles.</p>
+                      <div class="badge-links">
+                        <a class="badge-link primary" href="mailto:teohziheng2002@gmail.com?subject=Let's%20Work%20Together">Email me <span>→</span></a>
+                        <a class="badge-link" href="https://www.linkedin.com/in/zihengteoh" target="_blank" rel="noopener">LinkedIn <span>↗</span></a>
+                        <a class="badge-link" href="resume.pdf" download="Teoh_Zi_Heng_Resume.pdf">Resume <span>↓</span></a>
+                      </div>
+                      <div class="badge-back-foot"><span>IF FOUND, PLEASE HIRE</span><span>TAP ↻</span></div>
+                    </div>
+                  </div>
                 </div>
               </div>
-              <div class="envelope-caption">
-                <div class="env-title">VIA EMAIL</div>
-                <div class="env-sub">Drop the badge here</div>
+            </div>
+
+            <div class="envelope-col">
+              <div class="hire-envelope" id="hireEnvelope" role="button" tabindex="0" aria-label="Email Teoh Zi Heng">
+                <div class="envelope-airmail-frame">
+                  <div class="envelope-body">
+                    <div class="envelope-letter"><span></span><span></span><span></span></div>
+                    <div class="envelope-pocket"></div>
+                    <div class="envelope-flap"></div>
+                    <div class="envelope-stamp"><span class="stamp-text" id="stampText">HIRE<br>ME</span></div>
+                  </div>
+                </div>
+                <div class="envelope-caption">
+                  <div class="env-title">VIA EMAIL</div>
+                  <div class="env-sub">Drop the badge here</div>
+                </div>
               </div>
             </div>
+
+            <p class="drag-hint" id="dragHint">
+              <span><kbd>DRAG</kbd> &amp; fling</span><span class="sep">✦</span><span><kbd>TAP</kbd> to flip</span><span class="sep">✦</span><span>drop in envelope</span>
+            </p>
           </div>
         </div>
 
@@ -1690,7 +1992,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
               <div class="achieve-photo-placeholder">
                 <span class="ph-icon">🖼</span>
                 <span class="ph-filename">achievement-1.png / .jpg / .jpeg</span>
-                <span class="ph-size">建议比例 4:3，放入本文件同一目录</span>
+                <span class="ph-size">Photo coming soon</span>
               </div>
             </div>
             <div class="achieve-date">MAY 2024</div>
@@ -1711,7 +2013,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
               <div class="achieve-photo-placeholder">
                 <span class="ph-icon">🖼</span>
                 <span class="ph-filename">achievement-2.png / .jpg / .jpeg</span>
-                <span class="ph-size">建议比例 4:3，放入本文件同一目录</span>
+                <span class="ph-size">Photo coming soon</span>
               </div>
             </div>
             <div class="achieve-date">JAN – MAY 2025</div>
@@ -1731,7 +2033,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
               <div class="achieve-photo-placeholder">
                 <span class="ph-icon">🖼</span>
                 <span class="ph-filename">achievement-3.png / .jpg / .jpeg</span>
-                <span class="ph-size">建议比例 4:3，放入本文件同一目录</span>
+                <span class="ph-size">Photo coming soon</span>
               </div>
             </div>
             <div class="achieve-date">JULY 2024</div>
@@ -1751,7 +2053,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
               <div class="achieve-photo-placeholder">
                 <span class="ph-icon">🖼</span>
                 <span class="ph-filename">achievement-4.png / .jpg / .jpeg</span>
-                <span class="ph-size">建议比例 4:3，放入本文件同一目录</span>
+                <span class="ph-size">Photo coming soon</span>
               </div>
             </div>
             <div class="achieve-date">AUG 2022 – 2025</div>
@@ -1767,7 +2069,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
         </div>
       </section>
 
-      <footer><p>© 2025 Teoh Zi Heng · Built with HTML, CSS &amp; JavaScript</p></footer>
+      <footer><p>© <span data-year>2026</span> Teoh Zi Heng · Built with HTML, CSS &amp; JavaScript</p></footer>
 
     </div>
     <!-- /mainView -->
@@ -1856,13 +2158,43 @@ function scrollToContact() {
 /* =========================================================
    二、移动端菜单开关
 ========================================================= */
-function toggleMenu() { document.getElementById('mobileMenu').classList.toggle('open'); }
-function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
-document.addEventListener('click', function(e) {
+function setMenu(open) {
   const menu = document.getElementById('mobileMenu');
   const ham  = document.getElementById('hamburger');
-  if (menu.classList.contains('open') && !menu.contains(e.target) && !ham.contains(e.target)) closeMobileMenu();
-});
+  menu.classList.toggle('open', open);
+  menu.setAttribute('aria-hidden', String(!open));
+  ham.setAttribute('aria-expanded', String(open));
+  ham.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  document.body.classList.toggle('menu-open', open);
+}
+function toggleMenu() { setMenu(!document.getElementById('mobileMenu').classList.contains('open')); }
+function closeMobileMenu() { setMenu(false); }
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
+window.addEventListener('resize', () => { if (window.innerWidth > 960) closeMobileMenu(); });
+
+/* —— 滚动进度条 / 导航阴影 / 回到顶部 —— */
+(function initScrollUI() {
+  const nav = document.querySelector('nav');
+  const bar = document.getElementById('scrollProgress');
+  const toTop = document.getElementById('toTop');
+  let ticking = false;
+  function update() {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const y = window.scrollY;
+    bar.style.setProperty('--progress', max > 0 ? (y / max).toFixed(4) : 0);
+    nav.classList.toggle('is-scrolled', y > 8);
+    toTop.classList.toggle('show', y > window.innerHeight * 1.2);
+    ticking = false;
+  }
+  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+})();
+
+/* —— 页脚 / 侧栏年份自动更新 —— */
+(function setYear() {
+  const y = new Date().getFullYear();
+  document.querySelectorAll('[data-year]').forEach(el => { el.textContent = y; });
+})();
 
 /* =========================================================
    三、日 / 夜模式切换
@@ -1908,14 +2240,10 @@ const cursorState = { hasFinePointer: false };
     label.style.top  = e.clientY + 'px';
   });
 
-  const hoverSelector = 'a, button, .tool-tag, .trait-tag, .contact-row, .collage-photo';
+  const hoverSelector = 'a, button, .tool-tag, .trait-tag, .contact-row, .collage-photo, .hire-envelope';
   document.addEventListener('mouseover', (e) => { if (e.target.closest(hoverSelector)) cursorEl.classList.add('is-hover'); });
   document.addEventListener('mouseout', (e) => { if (e.target.closest(hoverSelector)) cursorEl.classList.remove('is-hover'); });
 
-  // 工牌：悬停时显示 "DRAG" 提示
-  const lanyardEl = document.getElementById('lanyardSwayWrapper');
-  lanyardEl.addEventListener('mouseenter', () => { label.textContent = 'DRAG'; label.classList.add('show'); cursorEl.classList.add('is-hover'); });
-  lanyardEl.addEventListener('mouseleave', () => { if (!cursorEl.classList.contains('is-grabbing')) { label.classList.remove('show'); cursorEl.classList.remove('is-hover'); } });
 })();
 
 /* =========================================================
@@ -2031,120 +2359,367 @@ revealCheck();
 })();
 
 /* =========================================================
-   十、可拖拽 + 可拉伸工牌
-   结构：lanyard-anchor（固定锚点）-- lanyard-cord（动态绳子）-- badge-card-wrap（可拖拽卡片）
-   拖拽时：badge-card-wrap 跟随指针移动；cord 的长度与角度根据偏移量实时重新计算，模拟弹性拉伸
+   十、物理挂绳工牌（Verlet 绳索模拟）
+   - 两条织带从顶部两个锚点垂下，汇合于金属扣（CLIP）
+   - 工牌用 CLIP → BOTTOM 两点组成的刚体表示，自然摆动 / 旋转
+   - 拖拽：抓住卡片任意位置，松手后保留速度（可以甩）
+   - 轻点：翻转卡片；拖进信封：发送邮件
 ========================================================= */
-(function initDraggableBadge() {
-  const swayWrapper = document.getElementById('lanyardSwayWrapper');
-  const cord    = document.getElementById('lanyardCord');
-  const badgeWrap = document.getElementById('badgeCardWrap');
-  const badgeCard = document.getElementById('badgeCard');
-  const envelope  = document.getElementById('hireEnvelope');
-  const cursorEl  = document.getElementById('custom-cursor');
+const EMAIL = 'teohziheng2002@gmail.com';
+
+function showToast(msg, ms = 2600) {
+  let t = document.getElementById('toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), ms);
+}
+
+function openEmail() {
+  try { navigator.clipboard && navigator.clipboard.writeText(EMAIL).catch(() => {}); } catch (e) {}
+  showToast('Opening your mail app… (' + EMAIL + ' copied)');
+  setTimeout(() => {
+    window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent("Let's Work Together");
+  }, 250);
+}
+
+(function buildBarcode() {
+  const svg = document.getElementById('badgeBarcode');
+  if (!svg) return;
+  const seed = 'TZH0225DATAANALYST';
+  let x = 0, bars = '';
+  for (let i = 0; i < 46; i++) {
+    const c = seed.charCodeAt(i % seed.length) * (i + 7);
+    const w = 1 + (c % 3);
+    if (i % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="24" fill="currentColor"/>`;
+    x += w + (c % 2);
+  }
+  svg.setAttribute('viewBox', `0 0 ${x} 24`);
+  svg.innerHTML = bars;
+})();
+
+(function initLanyard() {
+  const stage    = document.getElementById('lanyardStage');
+  const badge    = document.getElementById('badge');
+  const envelope = document.getElementById('hireEnvelope');
+  if (!stage || !badge) return;
+
+  const straps = {};
+  stage.querySelectorAll('.strap').forEach(g => { straps[g.dataset.side] = g.querySelectorAll('path'); });
+  const cursorEl = document.getElementById('custom-cursor');
   const cursorLabel = document.getElementById('cursorLabel');
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
 
-  const CORD_DEFAULT_LENGTH = 88; // 必须与 CSS 中 .lanyard-cord 的默认 height 一致
+  const STEP = 1 / 120;             // 固定步长
+  const GRAVITY = 2400 * STEP * STEP;
+  const DAMPING = 0.992;
+  const ITER = 14;
+  const SEGS = 10;
 
-  let dragging = false;
-  let startX = 0, startY = 0;
-  let curDX = 0, curDY = 0;
+  let P = [];                        // 粒子 {x, y, px, py, w}
+  let C = [];                        // 约束 {a, b, len, rope}
+  let ropeL = [], ropeR = [];
+  let CLIP = -1, BOTTOM = -1;
+  let cardW = 220, cardH = 400, ropeLen = 160, anchorMid = { x: 0, y: 0 };
 
-  function rectsOverlap(r1, r2) {
-    return !(r1.right < r2.left || r1.left > r2.right || r1.bottom < r2.top || r1.top > r2.bottom);
+  let drag = null;                   // {id, t, offX, tx, ty, sx, sy, time, moved}
+  let sending = false;
+  let visible = true;
+  let tilt = 0, lastCx = 0;
+  let acc = 0, lastT = performance.now(), simTime = 0;
+
+  function addP(x, y, w) { P.push({ x, y, px: x, py: y, w }); return P.length - 1; }
+
+  function build(dropIn) {
+    const W = stage.clientWidth, H = stage.clientHeight;
+    cardW = badge.offsetWidth;
+    cardH = badge.offsetHeight;
+    const ax = parseFloat(getComputedStyle(stage).getPropertyValue('--anchor-x')) || 0.5;
+    const cx = W * ax;
+    const spread = Math.min(34, cardW * 0.16);
+    const drop = Math.max(110, Math.min(H - cardH - 18, 280));
+    P = []; C = [];
+
+    const makeRope = (axX) => {
+      const ids = [];
+      for (let i = 0; i < SEGS; i++) {
+        const t = i / SEGS;
+        ids.push(addP(axX + (cx - axX) * t, drop * t, i === 0 ? 0 : 1));
+      }
+      return ids;
+    };
+    ropeL = makeRope(cx - spread);
+    ropeR = makeRope(cx + spread);
+    CLIP = addP(cx, drop, 0.35);
+    BOTTOM = addP(cx, drop + cardH, 0.35);
+    ropeL.push(CLIP); ropeR.push(CLIP);
+    ropeLen = Math.hypot(spread, drop);
+    anchorMid = { x: cx, y: 0 };
+    const seg = ropeLen / SEGS;
+    [ropeL, ropeR].forEach(r => { for (let i = 0; i < r.length - 1; i++) C.push({ a: r[i], b: r[i + 1], len: seg, rope: true }); });
+    C.push({ a: CLIP, b: BOTTOM, len: cardH, rope: false });
+
+    if (dropIn) {                     // 从上方掉落入场
+      const lift = drop + cardH + 80;
+      P.forEach(p => { if (p.w) { p.y -= lift; p.py = p.y - 4; p.x += (Math.random() - 0.5) * 6; p.px = p.x; } });
+      P[BOTTOM].x += 30; P[BOTTOM].px = P[BOTTOM].x;
+    }
   }
 
-  // 根据当前拖拽偏移量 (dx, dy) 重新计算绳子的长度与旋转角度
-  function updateCord(dx, dy) {
-    const vx = dx;
-    const vy = CORD_DEFAULT_LENGTH + dy;
-    const length = Math.sqrt(vx * vx + vy * vy);
-    const angleDeg = Math.atan2(vx, vy) * (180 / Math.PI);
-    cord.style.height = length + 'px';
-    cord.style.transform = `translateX(-50%) rotate(${angleDeg}deg)`;
+  function step() {
+    const dragging = !!drag;
+    // 积分
+    for (const p of P) {
+      if (!p.w) continue;
+      let vx = (p.x - p.px) * DAMPING, vy = (p.y - p.py) * DAMPING;
+      const sp = Math.hypot(vx, vy);
+      if (sp > 40) { vx *= 40 / sp; vy *= 40 / sp; }
+      p.px = p.x; p.py = p.y;
+      p.x += vx; p.y += vy + GRAVITY;
+    }
+    // 微风（静止时轻微晃动）
+    if (!dragging && !reduceMotion && !sending) {
+      const b = P[BOTTOM];
+      b.x += (Math.sin(simTime * 0.9) * 0.6 + Math.sin(simTime * 2.1) * 0.25) * 0.012;
+    }
+    const clipW = P[CLIP].w;
+    if (dragging) P[CLIP].w = 0;
+    for (let k = 0; k < ITER; k++) {
+      for (const c of C) {
+        const a = P[c.a], b = P[c.b];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.0001;
+        if (c.rope && d <= c.len) continue;       // 绳子只抗拉伸，可松弛
+        const wsum = a.w + b.w;
+        if (!wsum) continue;
+        const diff = (d - c.len) / d / wsum;
+        a.x += dx * diff * a.w; a.y += dy * diff * a.w;
+        b.x -= dx * diff * b.w; b.y -= dy * diff * b.w;
+      }
+    }
+    P[CLIP].w = clipW;
+    if (dragging) {
+      // 把抓取点刚性平移到指针位置
+      const a = P[CLIP], b = P[BOTTOM];
+      const gx = a.x + (b.x - a.x) * drag.t, gy = a.y + (b.y - a.y) * drag.t;
+      const dx = drag.tx - gx, dy = drag.ty - gy;
+      a.x += dx; a.y += dy; b.x += dx; b.y += dy;
+    }
+    simTime += STEP;
   }
 
-  function resetCord() {
-    cord.style.height = CORD_DEFAULT_LENGTH + 'px';
-    cord.style.transform = 'translateX(-50%) rotate(0deg)';
+  function pathFrom(ids) {
+    const pts = ids.map(i => P[i]);
+    let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
+      d += ` Q${pts[i].x.toFixed(1)},${pts[i].y.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`;
+    }
+    const l = pts[pts.length - 1];
+    return d + ` L${l.x.toFixed(1)},${l.y.toFixed(1)}`;
   }
 
-  badgeWrap.addEventListener('pointerdown', (e) => {
-    dragging = true;
-    startX = e.clientX; startY = e.clientY;
-    badgeWrap.classList.remove('snapping-back');
-    cord.classList.remove('snapping-back');
-    swayWrapper.classList.add('dragging');
-    badgeWrap.classList.add('dragging');
-    cursorEl.classList.add('is-grabbing');
-    cursorLabel.textContent = 'DRAG';
-    cursorLabel.classList.add('show');
-    try { badgeWrap.setPointerCapture(e.pointerId); } catch (err) {}
+  function render() {
+    // 左带自上而下、右带自下而上，让两边文字都正向可读
+    const dL = pathFrom(ropeL), dR = pathFrom(ropeR.slice().reverse());
+    straps.L.forEach(p => p.setAttribute('d', dL));
+    straps.R.forEach(p => p.setAttribute('d', dR));
+
+    const a = P[CLIP], b = P[BOTTOM];
+    const ang = Math.atan2(b.x - a.x, b.y - a.y);   // 0 = 垂直向下
+    const cx = (a.x + b.x) / 2;
+    const vx = cx - lastCx; lastCx = cx;
+    tilt += (Math.max(-28, Math.min(28, vx * 3.2)) - tilt) * 0.12;
+    const deg = -ang * 180 / Math.PI;
+    badge.style.transform =
+      `translate3d(${(a.x - cardW / 2).toFixed(2)}px, ${a.y.toFixed(2)}px, 0) rotate(${deg.toFixed(2)}deg) perspective(900px) rotateY(${tilt.toFixed(2)}deg)`;
+    badge.style.setProperty('--sheen', (50 + deg * 2.2 + tilt * 1.6).toFixed(1) + '%');
+  }
+
+  function loop(now) {
+    if (!visible) { lastT = now; requestAnimationFrame(loop); return; }
+    acc += Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (!sending) {
+      while (acc >= STEP) { step(); acc -= STEP; }
+    } else acc = 0;
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  // —— 坐标换算 ——
+  function toStage(clientX, clientY) {
+    const r = stage.getBoundingClientRect();
+    return { x: clientX - r.left, y: clientY - r.top };
+  }
+  // 拉得太远时增加阻力（弹性织带手感）
+  function softClamp(x, y) {
+    const dx = x - anchorMid.x, dy = y - anchorMid.y;
+    const d = Math.hypot(dx, dy);
+    const max = ropeLen * 2.3 + cardH * 0.6;
+    if (d <= max) return { x, y };
+    const nd = max + (d - max) * 0.35;
+    return { x: anchorMid.x + dx / d * nd, y: anchorMid.y + dy / d * nd };
+  }
+
+  function overEnvelope() {
+    if (!envelope) return false;
+    const r = envelope.getBoundingClientRect();
+    const br = badge.querySelector('.badge-inner').getBoundingClientRect();
+    const cx = br.left + br.width / 2, cy = br.top + br.height * 0.55;
+    const pad = 30;
+    return cx > r.left - pad && cx < r.right + pad && cy > r.top - pad && cy < r.bottom + pad;
+  }
+
+  function setCursor(text) {
+    if (!cursorLabel) return;
+    if (text) { cursorLabel.textContent = text; cursorLabel.classList.add('show'); }
+    else cursorLabel.classList.remove('show');
+  }
+
+  badge.addEventListener('pointerdown', (e) => {
+    if (sending || e.button > 0) return;
+    if (e.target.closest('a, button')) return;          // 背面的链接正常点击
+    const s = toStage(e.clientX, e.clientY);
+    const a = P[CLIP], b = P[BOTTOM];
+    // 抓取点在卡片轴线上的比例 t
+    const ax = b.x - a.x, ay = b.y - a.y;
+    const t = Math.max(0.05, Math.min(1, ((s.x - a.x) * ax + (s.y - a.y) * ay) / (ax * ax + ay * ay)));
+    drag = { id: e.pointerId, t, tx: s.x, ty: s.y, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false };
+    badge.classList.add('is-dragging');
+    cursorEl && cursorEl.classList.add('is-grabbing');
+    setCursor('DRAG');
+    try { badge.setPointerCapture(e.pointerId); } catch (err) {}
+    e.preventDefault();
   });
 
-  badgeWrap.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    curDX = e.clientX - startX;
-    curDY = e.clientY - startY;
-    badgeWrap.style.transform = `translate(${curDX}px, ${curDY}px)`;
-    updateCord(curDX, curDY);
-
-    const badgeRect = badgeCard.getBoundingClientRect();
-    const envRect = envelope.getBoundingClientRect();
-    if (rectsOverlap(badgeRect, envRect)) {
-      envelope.classList.add('drop-ready');
-      cursorLabel.textContent = 'DROP';
-    } else {
-      envelope.classList.remove('drop-ready');
-      cursorLabel.textContent = 'DRAG';
+  badge.addEventListener('pointermove', (e) => {
+    if (!drag) {
+      // 鼠标掠过时轻推一下
+      if (e.pointerType === 'mouse' && !sending && P[BOTTOM]) P[BOTTOM].px -= (e.movementX || 0) * 0.06;
+      return;
     }
+    if (e.pointerId !== drag.id) return;
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
+    const raw = toStage(e.clientX, e.clientY);
+    const s = softClamp(raw.x, raw.y);
+    drag.tx = s.x; drag.ty = s.y;
+    const over = drag.moved && overEnvelope();
+    envelope && envelope.classList.toggle('drop-ready', over);
+    setCursor(over ? 'DROP' : 'DRAG');
   });
 
   function endDrag(e) {
-    if (!dragging) return;
-    dragging = false;
-    cursorEl.classList.remove('is-grabbing');
-    cursorLabel.classList.remove('show');
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    const wasTap = !drag.moved && performance.now() - drag.time < 400;
+    const dropped = drag.moved && overEnvelope();
+    drag = null;
+    badge.classList.remove('is-dragging');
+    cursorEl && cursorEl.classList.remove('is-grabbing');
+    setCursor(badge.matches(':hover') && !coarse ? 'DRAG' : null);
+    envelope && envelope.classList.remove('drop-ready');
+    if (wasTap) { flip(); return; }
+    if (dropped) sendToEnvelope();
+  }
+  badge.addEventListener('pointerup', endDrag);
+  badge.addEventListener('pointercancel', endDrag);
+  badge.addEventListener('lostpointercapture', endDrag);
 
-    const badgeRect = badgeCard.getBoundingClientRect();
-    const envRect = envelope.getBoundingClientRect();
-    const dropped = rectsOverlap(badgeRect, envRect);
-    envelope.classList.remove('drop-ready');
+  function flip() {
+    badge.classList.toggle('is-flipped');
+    if (P[BOTTOM]) P[BOTTOM].px -= 2.2;               // 翻转时带一点摆动
+  }
+  badge.addEventListener('keydown', (e) => {
+    if (e.target !== badge) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
+  });
 
-    if (dropped) {
-      envelope.classList.add('opened');
-      badgeWrap.style.opacity = '0.15';
-      setTimeout(() => {
-        window.location.href = "mailto:teohziheng2002@gmail.com?subject=" + encodeURIComponent("Let's Work Together") + "&body=";
-      }, 550);
-      setTimeout(() => {
-        badgeWrap.classList.add('snapping-back');
-        cord.classList.add('snapping-back');
-        badgeWrap.style.transform = 'translate(0px, 0px)';
-        resetCord();
-        badgeWrap.style.opacity = '1';
-        envelope.classList.remove('opened');
-        setTimeout(() => {
-          badgeWrap.classList.remove('dragging', 'snapping-back');
-          cord.classList.remove('snapping-back');
-          swayWrapper.classList.remove('dragging');
-        }, 550);
-      }, 1400);
-    } else {
-      badgeWrap.classList.add('snapping-back');
-      cord.classList.add('snapping-back');
-      badgeWrap.style.transform = 'translate(0px, 0px)';
-      resetCord();
-      setTimeout(() => {
-        badgeWrap.classList.remove('dragging', 'snapping-back');
-        cord.classList.remove('snapping-back');
-        swayWrapper.classList.remove('dragging');
-      }, 550);
+  // —— 放入信封 ——
+  function sendToEnvelope() {
+    sending = true;
+    envelope.classList.add('is-open');
+    const er = envelope.querySelector('.envelope-body').getBoundingClientRect();
+    const target = toStage(er.left + er.width / 2, er.top + er.height * 0.35);
+    const a = P[CLIP], b = P[BOTTOM];
+    const from = { ax: a.x, ay: a.y, bx: b.x, by: b.y };
+    const t0 = performance.now(), dur = 520;
+    const svg = document.getElementById('lanyardSvg');
+
+    (function anim(now) {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = k * k * (3 - 2 * k);
+      // 卡片顶部移向信封口并摆正，同时缩小（以顶部为原点）、淡出
+      a.x = a.px = from.ax + (target.x - from.ax) * e;
+      a.y = a.py = from.ay + (target.y - from.ay) * e;
+      b.x = b.px = from.bx + (target.x - from.bx) * e;
+      b.y = b.py = from.by + (target.y + cardH - from.by) * e;
+      badge.style.opacity = String(1 - e);
+      badge.style.scale = String(1 - 0.7 * e);
+      svg.style.opacity = String(1 - e);
+      if (k < 1) requestAnimationFrame(anim);
+      else {
+        envelope.classList.remove('is-open');
+        envelope.classList.add('is-sealed');
+        const st = document.getElementById('stampText');
+        if (st) st.innerHTML = 'SENT<br>✓';
+        setTimeout(openEmail, 380);
+        setTimeout(respawn, 1700);
+      }
+    })(t0);
+  }
+
+  function respawn() {
+    badge.style.scale = '';
+    badge.classList.remove('is-flipped');
+    build(true);
+    badge.style.opacity = '';
+    document.getElementById('lanyardSvg').style.opacity = '';
+    sending = false;
+    setTimeout(() => {
+      envelope.classList.remove('is-sealed');
+      const st = document.getElementById('stampText');
+      if (st) st.innerHTML = 'HIRE<br>ME';
+    }, 1200);
+  }
+
+  if (envelope) {
+    envelope.addEventListener('click', () => { if (!sending) openEmail(); });
+    envelope.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEmail(); } });
+  }
+
+  // —— 光标提示 ——
+  if (cursorLabel) {
+    badge.addEventListener('mouseenter', () => { if (!drag) setCursor('DRAG · CLICK'); });
+    badge.addEventListener('mouseleave', () => { if (!drag) setCursor(null); });
+    if (envelope) {
+      envelope.addEventListener('mouseenter', () => { if (!drag) setCursor('EMAIL'); });
+      envelope.addEventListener('mouseleave', () => { if (!drag) setCursor(null); });
     }
   }
 
-  badgeWrap.addEventListener('pointerup', endDrag);
-  badgeWrap.addEventListener('pointercancel', endDrag);
+  // —— 初始化 / 自适应 ——
+  const avatar = document.getElementById('avatar-img');
+  function start() {
+    build(!reduceMotion);
+    render();
+    badge.classList.add('is-ready');
+    requestAnimationFrame(t => { lastT = t; requestAnimationFrame(loop); });
+  }
+  let lastW = 0;
+  new ResizeObserver(() => {
+    const w = stage.clientWidth;
+    if (!P.length || Math.abs(w - lastW) < 2) { lastW = w; return; }
+    lastW = w;
+    if (!sending) { build(false); render(); }
+  }).observe(stage);
+  new IntersectionObserver(es => { es.forEach(en => { visible = en.isIntersecting; }); }, { rootMargin: '200px' }).observe(stage);
+
+  // 等字体加载后再测量卡片尺寸
+  const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+  Promise.race([ready, new Promise(r => setTimeout(r, 1200))]).then(() => { lastW = stage.clientWidth; start(); });
+  if (avatar) avatar.addEventListener('load', () => { if (P.length && !sending && Math.abs(badge.offsetHeight - cardH) > 2) build(false); });
 })();
 </script>
 
