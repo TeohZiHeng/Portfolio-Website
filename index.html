@@ -15,1068 +15,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 
-<style>
-/* =========================================================
-   一、设计变量 TOKENS
-   浅色：无印良品奶油色调 + 暖棕文字
-   深色：黑/白/黄 高对比配色（按用户要求加深对比）
-========================================================= */
-:root {
-  /* —— 浅色模式（默认） —— */
-  --bg-main:    #F3EFE4;
-  --bg-sub:     #D8D4C8;
-  --text-main:  #1A191E;
-  --btn-color:  #d48a1b;
-  --text-sub:   #5c5048;
-  --text-mute:  #8A8472;
-  --line:       #C9C3B3;
-  --surface:    #FAF7EF;
-
-  --font-serif: 'Shippori Mincho', serif;
-  --font-sans:  'Zen Kaku Gothic New', sans-serif;
-  --font-mono:  'JetBrains Mono', monospace;
-
-  --nav-h: 72px;
-  --gutter: 28px;
-  --ease: cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-/* —— 深色模式：黑 / 白 / 黄 高对比 —— */
-html[data-theme="dark"] {
-  --bg-main:   #0A0A0A;   /* 接近纯黑 */
-  --bg-sub:    #1C1C1C;
-  --text-main: #F7F6F2;   /* 接近纯白 */
-  --btn-color: #F2C641;   /* 高饱和黄，作为强调色/按钮色 */
-  --text-sub:  #C4C0B4;
-  --text-mute: #6E6A60;
-  --line:      #2E2E2E;
-  --surface:   #131313;
-}
-
-/* =========================================================
-   二、基础重置
-========================================================= */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: var(--font-sans);
-  background: var(--bg-main);
-  color: var(--text-main);
-  font-size: 15px;
-  line-height: 1.75;
-  font-weight: 400;
-  -webkit-font-smoothing: antialiased;
-  transition: background 0.35s var(--ease), color 0.35s var(--ease);
-  overflow-x: hidden;
-  position: relative;
-}
-a { color: inherit; text-decoration: none; }
-ul { list-style: none; }
-img { max-width: 100%; display: block; }
-section[id] { scroll-margin-top: var(--nav-h); }
-
-/* —— 全局颗粒质感叠层（提升“高级感”，极低透明度的噪点纹理） —— */
-body::before {
-  content: '';
-  position: fixed; inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: 0.035;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* —— 对比色重点文字（取代纯黑体加粗，避免"Word文档感"） —— */
-.hl {
-  color: var(--btn-color);
-  font-weight: 700;
-}
-/* 高亮笔刷样式：用于极少数最重要的强调点，模拟马克笔扫过的效果 */
-.hl-mark {
-  position: relative;
-  font-weight: 700;
-  color: var(--text-main);
-  white-space: nowrap;
-}
-.hl-mark::before {
-  content: '';
-  position: absolute;
-  left: -3px; right: -3px; bottom: 1px;
-  height: 38%;
-  background: var(--btn-color);
-  opacity: 0.32;
-  z-index: -1;
-}
-
-/* =========================================================
-   三、自定义光标（含悬停文字提示）
-========================================================= */
-html.has-custom-cursor, html.has-custom-cursor * { cursor: none; }
-#custom-cursor {
-  position: fixed; top: 0; left: 0; width: 0; height: 0;
-  pointer-events: none; z-index: 9999; display: none;
-}
-html.has-custom-cursor #custom-cursor { display: block; }
-.cursor-dot {
-  position: absolute; width: 6px; height: 6px;
-  background: var(--btn-color); border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: background 0.25s var(--ease);
-}
-.cursor-ring {
-  position: absolute; width: 32px; height: 32px;
-  border: 1.5px solid var(--btn-color); border-radius: 50%;
-  transform: translate(-50%, -50%);
-  transition: width 0.25s var(--ease), height 0.25s var(--ease),
-              border-color 0.25s var(--ease), opacity 0.25s var(--ease), background 0.25s var(--ease);
-  opacity: 0.6;
-}
-#custom-cursor.is-hover .cursor-ring { width: 52px; height: 52px; opacity: 0.9; background: color-mix(in srgb, var(--btn-color) 10%, transparent); }
-#custom-cursor.is-grabbing .cursor-ring { width: 44px; height: 44px; background: var(--btn-color); opacity: 0.3; }
-#custom-cursor.is-grabbing .cursor-dot { width: 8px; height: 8px; }
-/* 光标旁的文字提示标签（如 DRAG / DROP） */
-.cursor-label {
-  position: absolute;
-  transform: translate(-50%, 18px);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--bg-main);
-  background: var(--btn-color);
-  padding: 3px 8px;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 0.2s var(--ease);
-}
-.cursor-label.show { opacity: 1; }
-
-/* =========================================================
-   四、滚动渐入动效
-========================================================= */
-.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
-.reveal.is-visible { opacity: 1; transform: translateY(0); }
-.reveal-delay-1 { transition-delay: 0.08s; }
-.reveal-delay-2 { transition-delay: 0.16s; }
-.reveal-delay-3 { transition-delay: 0.24s; }
-.reveal-delay-4 { transition-delay: 0.32s; }
-
-/* =========================================================
-   五、顶部导航
-========================================================= */
-nav {
-  position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h);
-  background: color-mix(in srgb, var(--bg-main) 90%, transparent);
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-  z-index: 100;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 0 var(--gutter);
-  transition: background 0.35s var(--ease), border-color 0.35s var(--ease);
-}
-.nav-logo { font-family: var(--font-serif); font-size: 19px; font-weight: 700; letter-spacing: 1px; color: var(--text-main); cursor: pointer; }
-.nav-logo .logo-no { font-family: var(--font-sans); font-size: 10px; color: var(--text-mute); letter-spacing: 2px; display: block; margin-top: 1px; }
-.nav-right { display: flex; align-items: center; gap: 8px; }
-.nav-links { display: flex; gap: 2px; position: relative; }
-.nav-links button {
-  background: none; border: 1px solid transparent; cursor: pointer;
-  font-family: var(--font-sans); font-size: 12px; font-weight: 500; letter-spacing: 0.4px;
-  color: var(--text-sub); padding: 7px 12px; white-space: nowrap;
-  transition: color 0.25s var(--ease), border-color 0.25s var(--ease), background 0.25s var(--ease);
-}
-.nav-links button:hover { color: var(--text-main); border-color: var(--line); }
-.nav-links button.active {
-  color: var(--bg-main); background: var(--btn-color); border-color: var(--btn-color);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--btn-color) 45%, transparent);
-}
-
-.theme-toggle {
-  width: 36px; height: 36px; border: 1px solid var(--line); background: none; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; position: relative; flex-shrink: 0;
-  transition: border-color 0.25s var(--ease), background 0.25s var(--ease);
-}
-.theme-toggle:hover { background: var(--bg-sub); }
-.theme-toggle svg { position: absolute; transition: opacity 0.3s var(--ease), transform 0.4s var(--ease); }
-.theme-toggle .icon-sun  { opacity: 1; transform: rotate(0deg) scale(1); color: var(--btn-color); }
-.theme-toggle .icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.5); color: var(--btn-color); }
-html[data-theme="dark"] .theme-toggle .icon-sun  { opacity: 0; transform: rotate(90deg) scale(0.5); }
-html[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
-
-.hamburger {
-  display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
-  width: 40px; height: 40px; cursor: pointer; background: none; border: 1px solid var(--line); padding: 0;
-}
-.hamburger span { display: block; width: 18px; height: 1.5px; background: var(--text-main); transition: transform 0.3s var(--ease), opacity 0.2s var(--ease); }
-body.menu-open .hamburger span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
-body.menu-open .hamburger span:nth-child(2) { opacity: 0; }
-body.menu-open .hamburger span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
-
-/* 全屏移动端菜单：大号衬线字 + 编号，与杂志风格统一 */
-.mobile-menu {
-  position: fixed; top: var(--nav-h); left: 0; right: 0; bottom: 0;
-  background: var(--bg-main);
-  padding: 18px 24px calc(28px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; z-index: 99;
-  overflow-y: auto; overscroll-behavior: contain;
-  opacity: 0; visibility: hidden; transform: translateY(-10px);
-  transition: opacity 0.3s var(--ease), transform 0.35s var(--ease), visibility 0s linear 0.35s;
-}
-.mobile-menu.open { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s var(--ease), transform 0.35s var(--ease), visibility 0s; }
-.mobile-menu button {
-  display: flex; align-items: baseline; gap: 16px;
-  background: none; border: none; border-bottom: 1px solid var(--line); cursor: pointer;
-  font-family: var(--font-serif); font-size: 26px; font-weight: 700; color: var(--text-main);
-  padding: 14px 2px; text-align: left; transition: color 0.25s var(--ease), padding-left 0.25s var(--ease);
-  opacity: 0; transform: translateY(10px);
-}
-.mobile-menu.open button { opacity: 1; transform: none; transition: opacity 0.4s var(--ease), transform 0.4s var(--ease), color 0.25s var(--ease); }
-.mobile-menu.open button:nth-child(2) { transition-delay: 0.03s; }
-.mobile-menu.open button:nth-child(3) { transition-delay: 0.06s; }
-.mobile-menu.open button:nth-child(4) { transition-delay: 0.09s; }
-.mobile-menu.open button:nth-child(5) { transition-delay: 0.12s; }
-.mobile-menu.open button:nth-child(6) { transition-delay: 0.15s; }
-.mobile-menu.open button:nth-child(7) { transition-delay: 0.18s; }
-.mobile-menu button::before { content: attr(data-no); font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-mute); letter-spacing: 1px; min-width: 22px; }
-.mobile-menu button.active, .mobile-menu button:hover { color: var(--btn-color); }
-.mobile-menu button.active::before { color: var(--btn-color); }
-.mobile-menu-foot { margin-top: auto; padding-top: 28px; display: flex; flex-wrap: wrap; gap: 10px; }
-.mobile-menu-foot a {
-  flex: 1 1 auto; text-align: center;
-  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  padding: 13px 14px; border: 1px solid var(--btn-color); color: var(--btn-color);
-}
-.mobile-menu-foot a.primary { background: var(--btn-color); color: var(--bg-main); }
-body.menu-open { overflow: hidden; }
-
-/* 顶部阅读进度条 */
-.scroll-progress { position: absolute; left: 0; bottom: -1px; height: 2px; width: 100%; background: var(--btn-color); transform-origin: 0 50%; transform: scaleX(var(--progress, 0)); pointer-events: none; }
-nav.is-scrolled { box-shadow: 0 6px 24px rgba(0,0,0,0.08); }
-
-/* 回到顶部 */
-.to-top {
-  position: fixed; right: 18px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 90;
-  width: 44px; height: 44px; display: grid; place-items: center;
-  background: var(--text-main); color: var(--bg-main); border: none; cursor: pointer;
-  box-shadow: 0 8px 22px rgba(0,0,0,0.2);
-  opacity: 0; visibility: hidden; transform: translateY(12px);
-  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s linear 0.3s, background 0.25s var(--ease);
-}
-.to-top.show { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s var(--ease), transform 0.3s var(--ease), visibility 0s, background 0.25s var(--ease); }
-.to-top:hover { background: var(--btn-color); }
-
-/* =========================================================
-   六、整体布局
-========================================================= */
-.page-wrap { display: grid; grid-template-columns: 56px minmax(0, 1fr);max-width: 1180px; margin: 0 auto; padding-top: var(--nav-h); position: relative; z-index: 2; }
-.side-rail {
-  border-right: 1px solid var(--line); display: flex; align-items: flex-start; justify-content: center;
-  padding-top: 60px; position: sticky; top: var(--nav-h); height: calc(100vh - var(--nav-h));
-  transition: border-color 0.35s var(--ease);
-}
-.side-rail-text { writing-mode: vertical-rl; font-family: var(--font-serif); font-size: 12px; letter-spacing: 3px; color: var(--text-mute); }
-
-main { padding: 0 var(--gutter) 0; max-width: 1020px; min-width: 0; }
-.view { display: none; }
-.view.active { display: block; }
-.section { padding: 64px 0 56px; border-bottom: 1px solid var(--line); }
-.section:first-child { padding-top: 56px; }
-.section:last-child { border-bottom: none; padding-bottom: 80px; }
-
-/* =========================================================
-   七、首页 HOME
-========================================================= */
-.issue-label {
-  font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
-  color: var(--text-mute); margin-bottom: 14px; display: flex; align-items: center; gap: 10px;
-}
-.issue-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.issue-label .slash { color: var(--btn-color); font-weight: 800; margin-right: 2px; }
-
-/* 打字机效果行：放在标题上方，营造"终端输入"质感 */
-.typewriter-line {
-  font-family: var(--font-mono);
-  font-size: clamp(15px, 2vw, 19px);
-  font-weight: 500;
-  color: var(--text-sub);
-  margin-bottom: 16px;
-  min-height: 1.6em;
-}
-.typewriter-line .tw-prefix { color: var(--text-mute); }
-.typewriter-line .tw-typed { color: var(--btn-color); font-weight: 700; }
-.typewriter-line .tw-cursor {
-  display: inline-block;
-  color: var(--btn-color);
-  animation: cursorBlink 0.9s steps(1) infinite;
-  font-weight: 400;
-}
-@keyframes cursorBlink { 0%, 50% { opacity: 1; } 50.01%, 100% { opacity: 0; } }
-
-.home-hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-  position: relative;
-}
-
-.home-name { font-family: var(--font-serif); font-size: clamp(46px, 6.4vw, 80px); font-weight: 700; line-height: 0.98; letter-spacing: -1px; color: var(--text-main); margin-bottom: 22px; }
-.home-name em { font-style: italic; font-weight: 400; color: var(--text-sub); }
-
-.home-role { font-family: var(--font-sans); font-size: 14.5px; font-weight: 700; letter-spacing: 1px; color: var(--btn-color); margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
-
-.home-bio { font-size: 15px; color: var(--text-sub); line-height: 1.9; max-width: 540px; margin-bottom: 30px; }
-.home-bio::first-letter { font-family: var(--font-serif); font-size: 42px; font-weight: 700; color: var(--btn-color); float: left; line-height: 0.8; padding-right: 8px; padding-top: 4px; }
-
-.contact-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 0; }
-.contact-row {
-  display: flex; align-items: center; gap: 12px; font-size: 13.5px; color: var(--text-sub);
-  padding-bottom: 8px; border-bottom: 1px solid var(--line);
-  transition: color 0.25s var(--ease), padding-left 0.25s var(--ease);
-  max-width: 360px;
-}
-.contact-row:hover { color: var(--btn-color); padding-left: 6px; }
-.contact-row .label { font-family: var(--font-sans); font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-mute); width: 64px; flex-shrink: 0; }
-
-.home-cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin: 28px 0 30px; }
-.cta-btn {
-  display: inline-flex; align-items: center; gap: 9px;
-  font-family: var(--font-sans); font-size: 12.5px; font-weight: 700; letter-spacing: 0.5px;
-  padding: 13px 24px; border: 1px solid var(--btn-color); cursor: pointer;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
-  text-transform: uppercase;
-}
-.cta-btn.primary { background: var(--btn-color); color: var(--bg-main); }
-.cta-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px color-mix(in srgb, var(--btn-color) 55%, transparent); }
-.cta-btn.secondary { background: transparent; color: var(--btn-color); }
-.cta-btn.secondary:hover { background: var(--btn-color); color: var(--bg-main); transform: translateY(-2px); box-shadow: 0 10px 28px color-mix(in srgb, var(--btn-color) 40%, transparent); }
-.cta-btn svg { flex-shrink: 0; }
-
-.lang-block { padding-top: 16px; border-top: 1px solid var(--line); }
-.lang-block-title { font-size: 10.5px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-mute); margin-bottom: 14px; }
-.lang-list { display: flex; flex-direction: column; gap: 13px; }
-.lang-row-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
-.lang-name { font-size: 13px; font-weight: 600; color: var(--text-main); }
-.lang-meta { font-size: 10.5px; color: var(--text-mute); letter-spacing: 0.3px; }
-.lang-bar-bg { height: 3px; background: var(--bg-sub); }
-.lang-bar-fill { height: 100%; background: var(--btn-color); transition: width 1s var(--ease); }
-
-/* =========================================================
-   工牌挂绳 LANYARD —— 物理模拟织带 + 可翻转工牌 + HIRE ME 信封
-   织带由 JS 的 Verlet 绳索模拟驱动（SVG 绘制），工牌为 HTML 元素
-========================================================= */
-.badge-zone {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 150px;
-  align-items: end;
-  column-gap: 6px;
-  z-index: 5;
-}
-.lanyard-stage {
-  --anchor-x: 0.5;
-  position: relative;
-  height: 640px;
-  margin-top: -190px;          /* 织带向上延伸，像从页面顶部垂下 */
-  z-index: 2;                  /* 拖拽时工牌盖在信封上方 */
-  pointer-events: none;
-  user-select: none; -webkit-user-select: none;
-}
-.lanyard-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
-.strap-edge   { fill: none; stroke: color-mix(in srgb, var(--btn-color) 62%, #000); stroke-width: 17; stroke-linecap: butt; stroke-linejoin: round; }
-.strap-base   { fill: none; stroke: var(--btn-color); stroke-width: 15; stroke-linecap: butt; stroke-linejoin: round; }
-.strap-stitch { fill: none; stroke: color-mix(in srgb, var(--bg-main) 70%, transparent); stroke-width: 12.6; stroke-dasharray: 3 2.4; stroke-linejoin: round; }
-.strap-top    { fill: none; stroke: var(--btn-color); stroke-width: 10.6; stroke-linejoin: round; }
-.strap-text   { font-family: var(--font-mono); font-size: 7.6px; font-weight: 700; letter-spacing: 2.1px; fill: var(--bg-main); dominant-baseline: central; }
-
-/* —— 工牌本体 —— */
-.badge {
-  --badge-w: 220px;
-  position: absolute; left: 0; top: 0;
-  width: var(--badge-w);
-  transform-origin: 50% 0;
-  pointer-events: auto;
-  touch-action: none;
-  cursor: grab;
-  will-change: transform;
-  outline: none;
-  opacity: 0;                     /* JS 初始化后显示 */
-  transition: opacity 0.4s var(--ease);
-}
-.badge.is-ready { opacity: 1; }
-.badge.is-dragging { cursor: grabbing; }
-.badge:focus-visible .badge-face { box-shadow: 0 0 0 3px var(--btn-color), 0 18px 40px rgba(0,0,0,0.22); }
-
-/* 金属扣（不随卡片翻转） */
-.badge-clip { display: block; width: 30px; height: 46px; margin: -7px auto 0; position: relative; z-index: 3; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.3)); }
-
-.badge-inner {
-  position: relative;
-  margin-top: -14px;
-  transform-style: preserve-3d;
-  transition: transform 0.75s var(--ease);
-}
-.badge.is-flipped .badge-inner { transform: rotateY(180deg); }
-
-.badge-face {
-  position: relative;
-  border-radius: 14px;
-  overflow: hidden;
-  backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 18px 40px rgba(0,0,0,0.22), 0 3px 8px rgba(0,0,0,0.12);
-}
-.badge-face::after {               /* 随摆动移动的光泽 */
-  content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,0.28) 45%, transparent 60%);
-  background-size: 260% 100%;
-  background-position: var(--sheen, 50%) 0;
-  mix-blend-mode: soft-light;
-}
-.badge-front { background: var(--surface); border: 1px solid var(--line); }
-.badge-back  { position: absolute; inset: 0; transform: rotateY(180deg); background: var(--text-main); color: var(--bg-main); border: 1px solid var(--text-main); }
-.badge:not(.is-flipped) .badge-back,
-.badge.is-flipped .badge-front { pointer-events: none; }
-
-/* 卡孔（扣子穿过的位置） */
-.badge-slot {
-  position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
-  width: 34px; height: 8px; border-radius: 6px;
-  background: var(--bg-main);
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.35);
-  z-index: 2;
-}
-
-.badge-head {
-  position: relative;
-  background: var(--text-main); color: var(--bg-main);
-  padding: 24px 14px 9px;
-  display: flex; justify-content: space-between; align-items: center;
-  font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 1.6px;
-}
-.badge-head .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--btn-color); margin-right: 6px; vertical-align: 1px; }
-.badge-head .yr { color: var(--btn-color); }
-
-.badge-body { padding: 12px 14px 12px; }
-.badge-photo {
-  position: relative; width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; overflow: hidden;
-  background: var(--bg-sub); border: 1px solid var(--line);
-}
-#avatar-img { width: 100%; height: 100%; object-fit: cover; display: none; -webkit-user-drag: none; pointer-events: none; }
-.avatar-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-.avatar-placeholder .ph-mark { font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--text-sub); }
-.badge-photo-tag {
-  position: absolute; left: 8px; bottom: 8px;
-  font-family: var(--font-mono); font-size: 8px; font-weight: 700; letter-spacing: 1.2px;
-  background: var(--btn-color); color: var(--bg-main); padding: 3px 7px; border-radius: 3px;
-}
-
-.badge-name { font-family: var(--font-serif); font-size: 20px; font-weight: 700; color: var(--text-main); line-height: 1.15; margin-top: 11px; letter-spacing: -0.2px; }
-.badge-role { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--btn-color); margin-top: 3px; }
-
-.badge-meta { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; margin-top: 11px; padding-top: 10px; border-top: 1px dashed var(--line); }
-.badge-meta div { min-width: 0; }
-.badge-meta .full { grid-column: 1 / -1; }
-.badge-meta dt { font-family: var(--font-mono); font-size: 7.5px; font-weight: 700; letter-spacing: 1.3px; color: var(--text-mute); line-height: 1.3; }
-.badge-meta dd { font-size: 11.5px; font-weight: 700; color: var(--text-main); line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.status-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--btn-color); margin-right: 6px; vertical-align: 1px; box-shadow: 0 0 0 0 color-mix(in srgb, var(--btn-color) 60%, transparent); animation: statusPulse 2s ease-out infinite; }
-@keyframes statusPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--btn-color) 55%, transparent); } 80%, 100% { box-shadow: 0 0 0 7px transparent; } }
-
-.badge-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin-top: 11px; }
-.badge-barcode { display: block; height: 24px; flex: 1; min-width: 0; color: var(--text-main); }
-.badge-barcode-id { font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 1.5px; color: var(--text-mute); margin-top: 3px; }
-.badge-flip-hint { font-family: var(--font-mono); font-size: 8px; font-weight: 700; letter-spacing: 1px; color: var(--text-mute); white-space: nowrap; padding-bottom: 12px; }
-
-/* 背面：联系方式 */
-.badge-back-inner { position: absolute; inset: 0; padding: 32px 16px 14px; display: flex; flex-direction: column; }
-.badge-back .badge-slot { background: var(--bg-main); }
-.badge-back-label { font-family: var(--font-mono); font-size: 9px; font-weight: 700; letter-spacing: 1.5px; color: color-mix(in srgb, var(--bg-main) 55%, transparent); }
-.badge-back-label .slash { color: var(--btn-color); }
-.badge-back-title { font-family: var(--font-serif); font-size: 22px; font-weight: 700; line-height: 1.2; margin-top: 10px; }
-.badge-back-title em { color: var(--btn-color); font-style: normal; }
-.badge-back-sub { font-size: 11px; line-height: 1.6; color: color-mix(in srgb, var(--bg-main) 70%, transparent); margin-top: 8px; }
-.badge-links { display: flex; flex-direction: column; gap: 7px; margin-top: auto; }
-.badge-link {
-  display: flex; align-items: center; justify-content: space-between; gap: 8px;
-  font-family: var(--font-mono); font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
-  padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--bg-main) 28%, transparent); border-radius: 8px;
-  color: var(--bg-main); cursor: pointer;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
-}
-.badge-link:hover, .badge-link:focus-visible { background: var(--btn-color); border-color: var(--btn-color); color: var(--text-main); outline: none; }
-html[data-theme="dark"] .badge-link:hover, html[data-theme="dark"] .badge-link:focus-visible { color: #0A0A0A; }
-.badge-link.primary { background: var(--btn-color); border-color: var(--btn-color); color: var(--bg-main); }
-html[data-theme="dark"] .badge-link.primary { color: #0A0A0A; }
-.badge-back-foot { display: flex; justify-content: space-between; margin-top: 12px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: 1.2px; color: color-mix(in srgb, var(--bg-main) 45%, transparent); }
-
-/* 提示语 */
-.drag-hint {
-  grid-column: 1 / -1;
-  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.4px; color: var(--text-mute);
-  text-align: center; margin-top: 22px;
-  display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
-}
-.drag-hint kbd { font-family: inherit; font-size: 9.5px; font-weight: 700; color: var(--text-main); border: 1px solid var(--line); border-bottom-width: 2px; padding: 1px 6px; border-radius: 4px; background: var(--surface); }
-.drag-hint .sep { color: var(--btn-color); }
-
-/* —— HIRE ME 信封 —— */
-.envelope-col { display: flex; flex-direction: column; align-items: center; margin-bottom: 64px; position: relative; z-index: 1; }
-.hire-envelope { width: 100%; max-width: 150px; position: relative; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
-.hire-envelope:focus-visible .envelope-airmail-frame { box-shadow: 0 0 0 3px var(--btn-color); }
-.envelope-airmail-frame {
-  padding: 5px;
-  background: repeating-linear-gradient(45deg, var(--btn-color) 0 9px, var(--bg-main) 9px 18px, var(--btn-color) 18px 27px, var(--bg-sub) 27px 36px);
-  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
-  box-shadow: 0 10px 24px rgba(0,0,0,0.1);
-}
-.envelope-body {
-  position: relative; height: 96px;
-  background: color-mix(in srgb, var(--surface) 70%, var(--bg-sub));
-  border: 1.5px solid var(--text-main);
-  perspective: 500px;
-}
-.envelope-letter {
-  position: absolute; left: 10px; right: 10px; top: 10px; height: 74px;
-  background: var(--surface); border: 1px solid var(--line);
-  padding: 10px 10px 0; display: flex; flex-direction: column; gap: 6px;
-  transition: transform 0.45s var(--ease);
-  z-index: 1;
-}
-.envelope-letter span { display: block; height: 3px; background: var(--line); border-radius: 2px; }
-.envelope-letter span:nth-child(1) { width: 60%; background: var(--btn-color); opacity: 0.7; }
-.envelope-letter span:nth-child(3) { width: 75%; }
-.envelope-pocket {
-  position: absolute; inset: 0; z-index: 2;
-  background: var(--surface);
-  clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
-}
-.envelope-pocket::before {          /* 口袋的折线阴影 */
-  content: ''; position: absolute; inset: 0;
-  background: linear-gradient(to bottom right, transparent 49.3%, var(--line) 49.6%, transparent 50.2%) left / 50% 100% no-repeat,
-              linear-gradient(to bottom left, transparent 49.3%, var(--line) 49.6%, transparent 50.2%) right / 50% 100% no-repeat;
-}
-.envelope-flap {
-  position: absolute; left: 0; right: 0; top: 0; height: 60%;
-  background: var(--bg-sub);
-  clip-path: polygon(0 0, 100% 0, 50% 100%);
-  transform-origin: top center;
-  transition: transform 0.45s var(--ease), background 0.3s var(--ease);
-  z-index: 3;
-}
-.envelope-stamp {
-  position: absolute; right: 8px; bottom: 7px; z-index: 4;
-  width: 50px; height: 50px; border-radius: 50%;
-  border: 2px dashed var(--btn-color);
-  display: flex; align-items: center; justify-content: center;
-  transform: rotate(-12deg);
-  background: color-mix(in srgb, var(--btn-color) 10%, var(--surface));
-  transition: transform 0.3s var(--ease);
-}
-.envelope-stamp .stamp-text { font-family: var(--font-serif); font-size: 10px; font-weight: 800; letter-spacing: 0.5px; color: var(--btn-color); text-align: center; line-height: 1.15; }
-.envelope-caption { text-align: center; margin-top: 10px; }
-.envelope-caption .env-title { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 1px; color: var(--text-main); }
-.envelope-caption .env-sub { font-size: 10px; color: var(--text-mute); margin-top: 2px; }
-
-.hire-envelope:hover .envelope-airmail-frame { transform: translateY(-3px) rotate(-1deg); }
-.hire-envelope.drop-ready .envelope-airmail-frame { transform: scale(1.08) rotate(-2deg); box-shadow: 0 0 0 3px color-mix(in srgb, var(--btn-color) 45%, transparent), 0 16px 34px rgba(0,0,0,0.18); }
-.hire-envelope.drop-ready .envelope-flap,
-.hire-envelope.is-open .envelope-flap { transform: rotateX(180deg); background: var(--btn-color); z-index: 0; }
-.hire-envelope.drop-ready .envelope-letter,
-.hire-envelope.is-open .envelope-letter { transform: translateY(-26px); }
-.hire-envelope.is-sealed .envelope-letter { transform: translateY(0); }
-.hire-envelope.is-sealed .envelope-stamp { animation: stampThump 0.5s var(--ease); }
-@keyframes stampThump { 0% { transform: rotate(-12deg) scale(1.6); opacity: 0; } 60% { transform: rotate(-12deg) scale(0.9); opacity: 1; } 100% { transform: rotate(-12deg) scale(1); } }
-.hire-envelope.is-sealed .envelope-airmail-frame { animation: envWiggle 0.6s var(--ease); }
-@keyframes envWiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-3deg) translateY(-4px); } 60% { transform: rotate(2deg); } }
-
-/* 小提示 toast */
-.toast {
-  position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 300;
-  transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
-  background: var(--text-main); color: var(--bg-main);
-  font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.4px;
-  padding: 11px 18px; border-left: 3px solid var(--btn-color);
-  box-shadow: 0 12px 30px rgba(0,0,0,0.25);
-  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
-  max-width: calc(100vw - 32px); text-align: center;
-}
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-@media (max-width: 1080px) {
-  .home-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr); }
-}
-@media (max-width: 900px) {
-  /* 单栏：名字 → 工牌 → 简介，手机上先看到名字 */
-  .home-hero { display: flex; flex-direction: column; gap: 0; }
-  .hero-text { display: contents; }
-  .home-name { order: 1; font-size: clamp(42px, 12vw, 60px); }
-  .home-role { order: 2; }
-  .badge-zone { order: 3; width: 100%; max-width: 480px; margin: 0 auto 28px; }
-  .home-bio { order: 4; }
-  .contact-list { order: 5; }
-  .home-cta-row { order: 6; }
-  .lang-block { order: 7; }
-  .lanyard-stage { margin-top: -24px; height: 560px; }
-  .envelope-col { margin-bottom: 40px; }
-}
-@media (max-width: 560px) {
-  .badge-zone { grid-template-columns: 1fr; max-width: 360px; }
-  .lanyard-stage { height: 540px; }
-  .badge { --badge-w: 196px; }
-  .badge-photo { aspect-ratio: 6 / 5; }
-  .badge-photo img { object-position: 50% 30%; }
-  .badge-name { font-size: 18px; }
-  .envelope-col { margin: 18px 0 0; }
-  .hire-envelope { max-width: 190px; }
-  .envelope-body { height: 84px; }
-  .envelope-letter { height: 60px; }
-}
-
-/* 跑马灯滚动条：advanced portfolio 标志性元素，呼应深色插页语言 */
-.ticker-strip {
-  overflow: hidden;
-  background: var(--text-main);
-  margin: 48px calc(-1 * var(--gutter)) 0;
-  padding: 15px 0;
-  transition: background 0.35s var(--ease);
-}
-@media (min-width: 901px) { .ticker-strip { margin: 48px 0 0; } }
-.ticker-track { display: flex; gap: 28px; white-space: nowrap; width: max-content; animation: tickerScroll 26s linear infinite; }
-@keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-.ticker-track span {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: var(--bg-main);
-  text-transform: uppercase;
-}
-.ticker-track .ticker-dot { color: var(--btn-color); font-size: 10px; }
-
-/* 数据统计：支持数字滚动计数动画 */
-.stats-row { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 48px; }
-.stat-card { padding: 0 24px; border-right: 1px solid var(--line); }
-.stat-card:first-child { padding-left: 0; }
-.stat-card:last-child { border-right: none; }
-.stat-num { font-family: var(--font-serif); font-size: 40px; font-weight: 700; color: var(--btn-color); line-height: 1; margin-bottom: 8px; }
-.stat-desc { font-size: 12.5px; color: var(--text-sub); line-height: 1.6; }
-
-/* =========================================================
-   八、栏目标题
-========================================================= */
-.sec-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 44px; padding-bottom: 18px; border-bottom: 2px solid var(--text-main); }
-.sec-title-group .sec-eyebrow { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--text-mute); margin-bottom: 6px; }
-.sec-title-group .sec-eyebrow .slash { color: var(--btn-color); font-weight: 800; margin-right: 4px; }
-.sec-title { font-family: var(--font-serif); font-size: 38px; font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
-.sec-folio { font-family: var(--font-mono); font-size: 13px; color: var(--text-mute); letter-spacing: 1px; }
-
-/* =========================================================
-   九、关于我
-========================================================= */
-.about-dark { background: var(--text-main); color: var(--bg-main); padding: 56px var(--gutter); margin: 0 calc(-1 * var(--gutter)) 48px; transition: background 0.35s var(--ease), color 0.35s var(--ease); }
-@media (min-width: 901px) { .about-dark { margin: 0 0 48px; padding: 64px 56px; } }
-.about-dark .issue-label { color: color-mix(in srgb, var(--bg-main) 55%, transparent); }
-.about-dark .issue-label::after { background: color-mix(in srgb, var(--bg-main) 20%, transparent); }
-.about-dark .issue-label .slash { color: var(--btn-color); }
-.about-quote { font-family: var(--font-serif); font-size: clamp(26px, 4vw, 40px); font-weight: 700; line-height: 1.4; letter-spacing: -0.5px; max-width: 760px; margin: 18px 0 0; }
-.about-quote .quote-mark { font-size: 0.7em; color: var(--btn-color); margin-right: 4px; }
-.about-quote .hl-on-dark { color: var(--btn-color); }
-.trait-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
-.trait-tag { font-size: 12px; font-weight: 500; letter-spacing: 0.5px; color: var(--bg-main); border: 1px solid color-mix(in srgb, var(--bg-main) 35%, transparent); padding: 7px 16px; transition: background 0.25s var(--ease), color 0.25s var(--ease); }
-.trait-tag:hover { background: var(--btn-color); color: var(--text-main); border-color: var(--btn-color); }
-
-.about-body { display: grid; grid-template-columns: 80px 1fr; gap: 28px; margin-bottom: 40px; }
-.about-body-index { font-family: var(--font-mono); font-size: 13px; color: var(--text-mute); padding-top: 4px; }
-.about-body p { font-size: 14.5px; color: var(--text-sub); line-height: 1.9; max-width: 640px; }
-.about-body p + p { margin-top: 16px; }
-
-.trait-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); margin-bottom: 8px; }
-.trait-card { padding: 28px 26px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.trait-num { font-family: var(--font-mono); font-size: 13px; font-weight: 700; color: var(--bg-main); background: var(--btn-color); display: inline-block; padding: 2px 10px; margin-bottom: 14px; }
-.trait-title { font-family: var(--font-serif); font-size: 16px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; }
-.trait-desc { font-size: 13px; color: var(--text-sub); line-height: 1.7; }
-
-@media (max-width: 900px) { .about-body { grid-template-columns: 1fr; } .trait-grid { grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .about-dark { padding: 40px 18px; margin: 0 -18px 36px; } }
-
-/* =========================================================
-   十、经历
-========================================================= */
-.article-item { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 32px; padding: 36px 0; border-bottom: 1px solid var(--line); position: relative; }
-.article-content { position: relative; }
-@media (min-width: 901px) {
-  /* 桌面端：时间轴竖线 + 节点 */
-  .article-content { padding-left: 32px; border-left: 1px solid var(--line); }
-  .article-content::before {
-    content: ''; position: absolute; left: -6px; top: 9px; width: 11px; height: 11px; border-radius: 50%;
-    background: var(--bg-main); border: 2px solid var(--btn-color);
-    transition: background 0.3s var(--ease), box-shadow 0.3s var(--ease);
-  }
-  .article-item:hover .article-content::before { background: var(--btn-color); box-shadow: 0 0 0 5px color-mix(in srgb, var(--btn-color) 18%, transparent); }
-}
-.article-item:first-child { padding-top: 0; }
-.article-item:last-child { border-bottom: none; padding-bottom: 0; }
-.article-date { font-family: var(--font-mono); font-size: 13px; color: var(--text-mute); line-height: 1.6; padding-top: 6px; }
-.article-date .yr { display: block; font-size: 22px; color: var(--btn-color); font-weight: 700; font-family: var(--font-serif); }
-.article-org { font-family: var(--font-serif); font-size: 24px; font-weight: 700; color: var(--text-main); margin-bottom: 4px; }
-.article-role { font-size: 12.5px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--btn-color); margin-bottom: 18px; }
-/* .article-bullets { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
-.article-bullet { display: flex; gap: 12px; font-size: 14px; color: var(--text-sub); line-height: 1.75; }
-.article-bullet .mark { font-family: var(--font-serif); color: var(--btn-color); flex-shrink: 0; font-weight: 700; } */
-.article-bullet {
-  display: flex;
-  align-items: flex-start;
-  gap: 14px;
-  font-size: 14px;
-  color: var(--text-sub);
-  line-height: 1.75;
-}
-
-.article-bullet .mark {
-  color: var(--btn-color);
-  flex: 0 0 auto;
-  font-weight: 700;
-  line-height: 1.75;
-}
-
-.article-bullet .bullet-text {
-  display: block;
-  flex: 1;
-  min-width: 0;
-}
-
-.article-bullet .hl {
-  color: var(--btn-color);
-  font-weight: 700;
-}
-/* 只有短词组不换行；长句可以换行，避免手机上溢出 */
-.hl-nowrap { white-space: nowrap; }
-.article-bullets { display: flex; flex-direction: column; gap: 12px; }
-.article-tags { display: flex; flex-wrap: wrap; gap: 8px; }
-.article-tags {
-  margin-top: 24px;
-}
-.article-tag { font-family: var(--font-mono); font-size: 10.5px; font-weight: 500; letter-spacing: 0.5px; color: var(--text-sub); border: 1px solid var(--line); padding: 4px 12px; }
-
-@media (max-width: 900px) {
-  .article-item { grid-template-columns: 1fr; gap: 12px; }
-  .article-date { display: flex; align-items: baseline; gap: 8px; padding-top: 0; }
-  .article-date .yr { font-size: 16px; }
-}
-
-/* =========================================================
-   十一、教育
-========================================================= */
-.edu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--line); }
-.edu-card { padding: 36px; position: relative; }
-.edu-card:first-child { border-right: 1px solid var(--line); }
-.edu-level { font-size: 10.5px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text-mute); margin-bottom: 14px; }
-.edu-degree { font-family: var(--font-serif); font-size: 21px; font-weight: 700; color: var(--text-main); margin-bottom: 8px; line-height: 1.35; }
-.edu-school { font-size: 13.5px; color: var(--text-sub); margin-bottom: 28px; }
-.edu-meta-row { display: flex; justify-content: space-between; align-items: flex-end; padding-top: 18px; border-top: 1px solid var(--line); }
-.edu-date { font-family: var(--font-mono); font-size: 12px; color: var(--text-mute); }
-.edu-gpa { font-family: var(--font-serif); font-size: 30px; font-weight: 700; color: var(--btn-color); line-height: 1; }
-.edu-gpa-label { font-size: 9.5px; color: var(--text-mute); letter-spacing: 1.5px; text-transform: uppercase; text-align: right; }
-
-@media (max-width: 900px) { .edu-grid { grid-template-columns: 1fr; } .edu-card:first-child { border-right: none; border-bottom: 1px solid var(--line); } }
-
-/* =========================================================
-   十二、技能
-========================================================= */
-.skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-.skill-group { padding: 32px 36px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.skill-group-title { font-family: var(--font-serif); font-size: 13px; font-weight: 700; letter-spacing: 1px; color: var(--text-main); margin-bottom: 22px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.skill-list { display: flex; flex-direction: column; gap: 16px; }
-.skill-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
-.skill-name { font-size: 13.5px; font-weight: 500; color: var(--text-main); }
-.skill-level { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-mute); letter-spacing: 0.5px; }
-.skill-bar-bg { height: 2px; background: var(--bg-sub); }
-.skill-bar-fill { height: 100%; background: var(--btn-color); transition: width 1s var(--ease); }
-.tools-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
-.tool-tag {
-  font-size: 12.5px; font-weight: 500; color: var(--text-sub);
-  border: 1px solid var(--line); background: var(--surface);
-  padding: 6px 12px; border-radius: 999px;
-  transition: color 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
-}
-.tool-tag:hover { color: var(--btn-color); border-color: var(--btn-color); transform: translateY(-2px); }
-
-@media (max-width: 900px) { .skills-grid { grid-template-columns: 1fr; } .skill-group { border-right: none; } }
-
-/* =========================================================
-   十三、荣誉/成就
-========================================================= */
-.achieve-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 36px; }
-.achieve-card { display: flex; flex-direction: column; }
-.achieve-photo-frame { width: 100%; aspect-ratio: 4/3; background: var(--bg-sub); border: 1px solid var(--line); position: relative; overflow: hidden; margin-bottom: 16px; }
-.achieve-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: none; transition: transform 0.7s var(--ease), filter 0.5s var(--ease); }
-.achieve-card:hover .achieve-photo-frame img { transform: scale(1.05); }
-.achieve-photo-frame::after { content: ''; position: absolute; inset: 0; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-main) 6%, transparent); pointer-events: none; }
-.achieve-photo-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--text-mute); text-align: center; padding: 0 16px; }
-.achieve-photo-placeholder .ph-icon { font-size: 26px; opacity: 0.6; }
-.achieve-photo-placeholder .ph-filename { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--btn-color); letter-spacing: 0.5px; background: var(--bg-main); padding: 3px 10px; border: 1px dashed var(--text-mute); }
-.achieve-photo-placeholder .ph-size { font-size: 10px; color: var(--text-mute); }
-.achieve-photo-frame .photo-no { position: absolute; top: 10px; left: 10px; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--text-mute); background: color-mix(in srgb, var(--bg-main) 85%, transparent); padding: 2px 8px; z-index: 2; }
-.achieve-date { font-family: var(--font-mono); font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--text-mute); margin-bottom: 6px; }
-.achieve-title { font-family: var(--font-serif); font-size: 19px; font-weight: 700; color: var(--text-main); line-height: 1.3; margin-bottom: 8px; }
-.achieve-sub { font-size: 11.5px; font-weight: 700; color: var(--btn-color); letter-spacing: 0.5px; margin-bottom: 10px; }
-.achieve-desc { font-size: 13.5px; color: var(--text-sub); line-height: 1.75; margin-bottom: 10px; }
-.achieve-caption { font-size: 12px; color: var(--text-mute); font-style: italic; line-height: 1.6; padding-left: 12px; border-left: 2px solid var(--line); }
-
-@media (max-width: 900px) { .achieve-grid { grid-template-columns: 1fr; gap: 32px; } }
-
-/* =========================================================
-   十四、Gallery 旅行画廊（独立页面）
-========================================================= */
-.gallery-intro { background: var(--text-main); color: var(--bg-main); padding: 56px var(--gutter); margin: 0 calc(-1 * var(--gutter)) 64px; transition: background 0.35s var(--ease), color 0.35s var(--ease); }
-@media (min-width: 901px) { .gallery-intro { margin: 0 0 64px; padding: 64px 56px; } }
-.gallery-intro .issue-label { color: color-mix(in srgb, var(--bg-main) 55%, transparent); }
-.gallery-intro .issue-label::after { background: color-mix(in srgb, var(--bg-main) 20%, transparent); }
-.gallery-intro .issue-label .slash { color: var(--btn-color); }
-.gallery-intro-title { font-family: var(--font-serif); font-size: clamp(32px, 5vw, 52px); font-weight: 700; line-height: 1.15; max-width: 720px; margin-top: 16px; }
-.gallery-intro-sub { font-size: 14px; color: color-mix(in srgb, var(--bg-main) 70%, transparent); margin-top: 16px; max-width: 540px; line-height: 1.8; }
-
-.location-section { margin-bottom: 96px; }
-.location-section:last-child { margin-bottom: 40px; }
-.location-header { display: flex; align-items: baseline; gap: 20px; margin-bottom: 40px; padding-bottom: 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.location-num { font-family: var(--font-mono); font-size: 15px; font-weight: 700; color: var(--bg-main); background: var(--btn-color); padding: 4px 12px; flex-shrink: 0; }
-.location-name { font-family: var(--font-serif); font-size: clamp(28px, 4vw, 42px); font-weight: 700; color: var(--text-main); letter-spacing: -0.5px; }
-.location-coord { font-family: var(--font-mono); font-size: 11.5px; color: var(--text-mute); letter-spacing: 1px; margin-left: auto; }
-
-.collage-wrap { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; padding: 20px 10px 40px; }
-.collage-photo { position: relative; background: var(--surface); padding: 14px 14px 40px; border: 1px solid var(--line); box-shadow: 0 10px 24px rgba(0,0,0,0.18); transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), z-index 0s; cursor: default; }
-.collage-photo.tilt-a { transform: rotate(-3.5deg) translateY(10px); z-index: 1; }
-.collage-photo.tilt-b { transform: rotate(2deg) translateY(-12px); z-index: 2; }
-.collage-photo.tilt-c { transform: rotate(-1.5deg) translateY(6px); z-index: 1; }
-.collage-photo:hover { transform: rotate(0deg) translateY(-6px) scale(1.04); box-shadow: 0 18px 34px rgba(0,0,0,0.3); z-index: 10; }
-.collage-photo-frame { width: 100%; aspect-ratio: 1/1; background: var(--bg-sub); overflow: hidden; position: relative; }
-.collage-photo-frame img { width: 100%; height: 100%; object-fit: cover; display: none; }
-.collage-photo-placeholder { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--text-mute); text-align: center; padding: 0 10px; }
-.collage-photo-placeholder .ph-icon { font-size: 22px; opacity: 0.55; }
-.collage-photo-placeholder .ph-filename { font-family: var(--font-mono); font-size: 10px; font-weight: 700; color: var(--btn-color); background: var(--bg-main); padding: 2px 8px; border: 1px dashed var(--text-mute); word-break: break-all; }
-.collage-caption { position: absolute; bottom: 12px; left: 14px; right: 14px; text-align: center; }
-.collage-caption .coord-text { font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--btn-color); letter-spacing: 0.5px; }
-.collage-caption .place-text { font-size: 10px; color: var(--text-mute); margin-top: 2px; letter-spacing: 0.5px; }
-.collage-photo::before { content: '📌'; position: absolute; top: -14px; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: 18px; opacity: 0.85; z-index: 3; }
-
-@media (max-width: 900px) {
-  .collage-wrap { grid-template-columns: 1fr; gap: 44px; max-width: 320px; margin: 0 auto; padding: 16px 0 32px; }
-  .collage-photo.tilt-a { transform: rotate(-2.5deg); }
-  .collage-photo.tilt-b { transform: rotate(2deg); }
-  .collage-photo.tilt-c { transform: rotate(-1.5deg); }
-  .collage-photo:hover { transform: rotate(0deg) scale(1.03); }
-  .location-coord { margin-left: 0; width: 100%; }
-}
-
-.gallery-back-btn {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: var(--font-mono); font-size: 12px; font-weight: 700; letter-spacing: 0.5px;
-  color: var(--bg-main); background: none; border: 1px solid color-mix(in srgb, var(--bg-main) 40%, transparent);
-  padding: 9px 18px; cursor: pointer; margin-top: 24px;
-  transition: background 0.25s var(--ease), color 0.25s var(--ease);
-  text-transform: uppercase;
-}
-.gallery-back-btn:hover { background: var(--btn-color); color: var(--text-main); border-color: var(--btn-color); }
-
-
-/* =========================================================
-   十五、作品集 PORTFOLIO — Archive 入口
-========================================================= */
-.portfolio-intro {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 36px;
-  align-items: end;
-  margin-bottom: 34px;
-}
-.portfolio-intro-copy {
-  font-size: 14px;
-  color: var(--text-sub);
-  line-height: 1.85;
-  max-width: 600px;
-}
-.portfolio-archive-link {
-  justify-self: end;
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.9px;
-  text-transform: uppercase;
-  color: var(--btn-color);
-  padding-bottom: 4px;
-  border-bottom: 1px solid color-mix(in srgb, var(--btn-color) 55%, transparent);
-  transition: gap 0.25s var(--ease), border-color 0.25s var(--ease);
-}
-.portfolio-archive-link:hover { gap: 15px; border-color: var(--btn-color); }
-
-.portfolio-category-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
-}
-.portfolio-category-card {
-  min-height: 260px;
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--surface);
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  isolation: isolate;
-  box-shadow: 0 12px 30px rgba(0,0,0,0.08);
-  transition: transform 0.35s var(--ease), border-color 0.35s var(--ease), box-shadow 0.35s var(--ease);
-}
-.portfolio-category-card::before {
-  content: '';
-  position: absolute;
-  width: 170px;
-  height: 170px;
-  right: -70px;
-  top: -70px;
-  border: 1px solid color-mix(in srgb, var(--btn-color) 24%, transparent);
-  border-radius: 50%;
-  z-index: -1;
-  transition: transform 0.45s var(--ease), border-color 0.35s var(--ease);
-}
-.portfolio-category-card::after {
-  content: '';
-  position: absolute;
-  width: 90px;
-  height: 90px;
-  right: -32px;
-  top: -32px;
-  background: color-mix(in srgb, var(--btn-color) 7%, transparent);
-  border-radius: 50%;
-  z-index: -1;
-  transition: transform 0.45s var(--ease), background 0.35s var(--ease);
-}
-.portfolio-category-card:hover {
-  transform: translateY(-7px);
-  border-color: color-mix(in srgb, var(--btn-color) 65%, var(--line));
-  box-shadow: 0 22px 46px rgba(0,0,0,0.16);
-}
-.portfolio-category-card:hover::before { transform: scale(1.12); border-color: var(--btn-color); }
-.portfolio-category-card:hover::after { transform: scale(1.18); background: color-mix(in srgb, var(--btn-color) 14%, transparent); }
-
-.portfolio-card-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
-.portfolio-card-index {
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
-  color: var(--text-mute);
-}
-.portfolio-card-icon {
-  width: 38px;
-  height: 38px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--btn-color);
-  background: var(--bg-main);
-}
-.portfolio-card-title {
-  margin-top: auto;
-  font-family: var(--font-serif);
-  font-size: clamp(22px, 2.4vw, 29px);
-  font-weight: 700;
-  line-height: 1.12;
-  color: var(--text-main);
-}
-.portfolio-card-desc {
-  margin-top: 12px;
-  font-size: 12.5px;
-  line-height: 1.7;
-  color: var(--text-sub);
-}
-.portfolio-card-cta {
-  margin-top: 22px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-family: var(--font-mono);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.65px;
-  color: var(--btn-color);
-  text-transform: uppercase;
-}
-.portfolio-card-arrow { transition: transform 0.3s var(--ease); }
-.portfolio-category-card:hover .portfolio-card-arrow { transform: translateX(5px); }
-
-@media (max-width: 900px) {
-  .portfolio-intro { grid-template-columns: 1fr; gap: 18px; }
-  .portfolio-archive-link { justify-self: start; }
-  .portfolio-category-grid { grid-template-columns: 1fr; }
-  .portfolio-category-card { min-height: 220px; }
-}
-
-/* =========================================================
-   十六、页脚
-========================================================= */
-footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-mute); border-top: 1px solid var(--line); letter-spacing: 0.5px; }
-
-/* =========================================================
-   十七、响应式总适配
-========================================================= */
-@media (max-width: 960px) {
-  /* 7 个导航按钮在中等宽度放不下 → 提前切换为汉堡菜单 */
-  .nav-links { display: none; }
-  .hamburger { display: flex; }
-}
-@media (max-width: 900px) {
-  :root { --gutter: 20px; }
-  .page-wrap { grid-template-columns: minmax(0, 1fr); }
-  .side-rail { display: none; }
-  .section { padding: 52px 0 44px; }
-  .sec-header { margin-bottom: 32px; }
-}
-@media (max-width: 700px) {
-  :root { --nav-h: 64px; }
-  nav { padding: 0 16px; }
-  .nav-logo { font-size: 17px; }
-  .theme-toggle { width: 40px; height: 40px; }
-  .typewriter-line { min-height: 3.3em; font-size: 15px; }
-  .home-cta-row { flex-direction: column; }
-  .cta-btn { justify-content: center; padding: 15px 24px; }
-  .contact-row { padding: 6px 0 10px; font-size: 14px; max-width: none; }
-  .stats-row { grid-template-columns: 1fr; margin-top: 36px; }
-  .stat-card { display: flex; align-items: center; gap: 18px; border-right: none; border-bottom: 1px solid var(--line); padding: 16px 0; }
-  .stat-card:first-child { padding-top: 0; }
-  .stat-card:last-child { border-bottom: none; padding-bottom: 0; }
-  .stat-num { font-size: 34px; min-width: 92px; margin-bottom: 0; }
-  .sec-title { font-size: 30px; }
-  .sec-header { flex-direction: row; align-items: flex-end; gap: 12px; }
-  .about-dark { padding: 40px var(--gutter); margin: 0 calc(-1 * var(--gutter)) 36px; }
-  .about-body { gap: 10px; }
-  .trait-card { padding: 22px 20px; }
-  .article-item { padding: 28px 0; }
-  .article-org { font-size: 22px; }
-  .edu-card { padding: 26px 22px; }
-  .skills-grid { border-left: none; }
-  .skill-group { padding: 24px 0; }
-  .skill-row { gap: 12px; }
-  .skill-name { font-size: 13px; line-height: 1.5; }
-  .skill-level { flex-shrink: 0; }
-  .portfolio-category-card { min-height: 0; padding: 22px; }
-  .portfolio-card-title { margin-top: 28px; }
-}
-@media (max-width: 420px) { .home-bio::first-letter { font-size: 32px; } }
-
-/* 无障碍：用户偏好减少动态效果时，关闭装饰性动画 */
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .ticker-track, .status-dot, .tw-cursor { animation: none; }
-  .reveal { transition: none; opacity: 1; transform: none; }
-}
-</style>
+<link rel="stylesheet" href="css/site.css" />
+<link rel="stylesheet" href="css/seasons.css" />
+<link rel="stylesheet" href="css/pets.css" />
+<link rel="stylesheet" href="css/sections.css" />
+<script>
+/* 防止主题闪烁：在渲染前应用已保存的主题 */
+(function(){try{var t=localStorage.getItem('tzh-theme');if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
+</script>
 </head>
 
 <body>
@@ -1098,6 +44,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
       <li><button data-target="skills" onclick="goToSection('skills', this)">Skills</button></li>
       <li><button data-target="portfolio" onclick="goToSection('portfolio', this)">Portfolio</button></li>
       <li><button data-target="achievements" onclick="goToSection('achievements', this)">Achievements</button></li>
+      <li><button data-target="moments" onclick="goToSection('moments', this)">Moments</button></li>
       <!-- <li><button data-target="gallery-view" onclick="openGallery(this)">Gallery</button></li> -->
     </ul>
 
@@ -1121,6 +68,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
   <button data-no="05" onclick="goToSection('skills', this); closeMobileMenu()">Skills</button>
   <button data-no="06" onclick="goToSection('portfolio', this); closeMobileMenu()">Portfolio</button>
   <button data-no="07" onclick="goToSection('achievements', this); closeMobileMenu()">Achievements</button>
+  <button data-no="08" onclick="goToSection('moments', this); closeMobileMenu()">Moments</button>
   <div class="mobile-menu-foot">
     <a class="primary" href="mailto:teohziheng2002@gmail.com">Email me</a>
     <a href="https://www.linkedin.com/in/zihengteoh" target="_blank" rel="noopener">LinkedIn</a>
@@ -1212,11 +160,11 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
                 <g mask="url(#strapFade)">
                   <g class="strap" data-side="R">
                     <path class="strap-edge" /><path class="strap-base" /><path class="strap-stitch" /><path class="strap-top" id="strapPathR" />
-                    <text class="strap-text"><textPath href="#strapPathR" startOffset="14">TEOH ZI HENG ✦ DATA ANALYST ✦ TEOH ZI HENG ✦ DATA ANALYST ✦ TEOH ZI HENG ✦ DATA ANALYST ✦</textPath></text>
+                    <text class="strap-text"><textPath href="#strapPathR" startOffset="14" id="strapTextR">TEOH ZI HENG ✦ DATA ANALYST ✦ TEOH ZI HENG ✦ DATA ANALYST ✦ TEOH ZI HENG ✦ DATA ANALYST ✦</textPath></text>
                   </g>
                   <g class="strap" data-side="L">
                     <path class="strap-edge" /><path class="strap-base" /><path class="strap-stitch" /><path class="strap-top" id="strapPathL" />
-                    <text class="strap-text"><textPath href="#strapPathL" startOffset="40">OPEN TO WORK ✦ PYTHON ✦ POWER BI ✦ TABLEAU ✦ SQL ✦ OPEN TO WORK ✦ PYTHON ✦ POWER BI ✦</textPath></text>
+                    <text class="strap-text"><textPath href="#strapPathL" startOffset="40" id="strapTextL">OPEN TO WORK ✦ PYTHON ✦ POWER BI ✦ TABLEAU ✦ SQL ✦ OPEN TO WORK ✦ PYTHON ✦ POWER BI ✦</textPath></text>
                   </g>
                 </g>
               </svg>
@@ -1247,6 +195,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
                         <img id="avatar-img" alt="Teoh Zi Heng" draggable="false" />
                         <div class="avatar-placeholder" id="avatar-placeholder"><span class="ph-mark">TZH</span></div>
                         <span class="badge-photo-tag">ALL ACCESS</span>
+                        <span class="badge-sticker" id="badgeSticker" aria-hidden="true"></span>
                       </div>
                       <div class="badge-name">Teoh Zi Heng</div>
                       <div class="badge-role">Data Analyst · BI</div>
@@ -1347,81 +296,108 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
 
       </section>
 
-      <!-- ============ 关于我 ============ -->
+      <!-- ============ 关于我 ABOUT —— 护照 ============ -->
       <section class="section" id="about">
 
-        <div class="about-dark reveal">
-          <p class="issue-label"><span class="slash">//</span> get to know about me</p>
-          <p class="about-quote">
-            <span class="quote-mark">“</span>I believe the best insights come from staying
-            <span class="hl-on-dark">curious</span>, asking one more question, and turning data into
-            stories people actually act on.
-          </p>
-          <div class="trait-row">
-            <span class="trait-tag">Curious by nature</span>
-            <span class="trait-tag">Detail-oriented</span>
-            <span class="trait-tag">Calm under pressure</span>
-            <span class="trait-tag">Team player</span>
-            <span class="trait-tag">Always learning</span>
+        <div class="sec-header reveal">
+          <div class="sec-title-group">
+            <p class="sec-eyebrow"><span class="slash">//</span> get to know me</p>
+            <h2 class="sec-title">About Me</h2>
           </div>
+          <span class="sec-folio">// 01</span>
         </div>
 
-        <div class="about-body reveal">
-          <span class="about-body-index">01 /</span>
-          <div>
-            <p>
-              <!-- I'm someone who finds genuine satisfaction in untangling messy data and turning it into
-              something people can actually use — whether that's a <span class="hl">dashboard</span>, an
-              <span class="hl">automation script</span>, or a five-minute story for a stakeholder who just
-              wants the bottom line. -->
+        <p class="about-lead reveal">
+          <span class="quote-mark">“</span>I believe the best insights come from staying <em>curious</em>,
+          asking one more question, and turning data into stories people actually act on.
+        </p>
 
-              I genuinely enjoy working through messy data and turning it into something useful, 
-              whether that is a <span class="hl">dashboard</span>, an <span class="hl">automation script</span>, or a quick story that 
-              helps a stakeholder get the key takeaway in minutes.
-            </p>
-            <p>
-              <!-- Outside of spreadsheets and code, I'd describe myself as easygoing but persistent — I don't
-              mind sitting with a hard problem for a while, but I also know when to step back, ask for
-              input, and adjust. I enjoy working in teams where people are upfront with each other, and
-              I try to bring that same directness paired with patience to how I communicate. -->
-              Outside of spreadsheets and code, I would say I am pretty easygoing but persistent. I dont mind sticking 
-              with a tough problem for a while, but I also know when to pause, step back, and ask for a different 
-              perspective. I work best in teams where people are honest and direct, and I try to communicate in the 
-              same straightforward but respectful way.
-            </p>
-            <p>
-              <!-- I'm also a fairly restless traveller — give me a free weekend and I'll probably be looking
-              at flights. That curiosity about new places mirrors how I approach data: I like exploring
-              first, asking questions later, and only then deciding what the story actually is. -->
-              I also enjoy travelling when time allows, and I often use weekends to explore new places. 
-              That same curiosity carries into how I work with data. I like exploring datasets first, 
-              asking the right questions along the way, and then refining the findings into a clear and structured story.
-            </p>
+        <div class="passport reveal" id="passport">
+          <!-- 4 页内容：桌面端由 JS 组装成可翻页的书；手机端为左右滑动的单页 -->
+          <div class="pp-pages">
+
+            <!-- 第 1 页：资料页 -->
+            <div class="pp-page pp-data" data-page="1">
+              <div class="pp-page-head"><span>PASSPORT · PASSEPORT</span><span>TYPE P · CODE TZH</span></div>
+              <div class="pp-data-grid">
+                <div class="pp-photo"><img src="avatar.png" alt="Teoh Zi Heng" loading="lazy" /><span class="pp-holo" aria-hidden="true"></span></div>
+                <dl class="pp-fields">
+                  <div><dt>Surname</dt><dd>TEOH</dd></div>
+                  <div><dt>Given names</dt><dd>ZI HENG</dd></div>
+                  <div><dt>Occupation</dt><dd>Data Analyst &amp; BI</dd></div>
+                  <div><dt>Home base</dt><dd>Malaysia</dd></div>
+                  <div><dt>Passport no.</dt><dd>TZH-0225</dd></div>
+                  <div><dt>Date of issue</dt><dd data-year>2026</dd></div>
+                </dl>
+              </div>
+              <div class="pp-langs">
+                <span class="pp-k">Languages</span>
+                <span>English</span><span>中文</span><span>Bahasa Melayu</span>
+              </div>
+              <div class="pp-sign"><span class="pp-k">Holder's signature</span><span class="pp-signature">Zi Heng</span></div>
+              <div class="pp-mrz" aria-hidden="true">P&lt;TZHTEOH&lt;&lt;ZI&lt;HENG&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>TZH0225&lt;&lt;0DATA&lt;ANALYST&lt;&lt;BI&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</div>
+              <span class="pp-num">01</span>
+            </div>
+
+            <!-- 第 2 页：持照人观察 -->
+            <div class="pp-page" data-page="2">
+              <div class="pp-page-head"><span>OBSERVATIONS</span><span>PAGE 02</span></div>
+              <h3 class="pp-title">About the holder</h3>
+              <p class="pp-text">
+                I genuinely enjoy working through messy data and turning it into something useful,
+                whether that is a <span class="hl">dashboard</span>, an <span class="hl">automation script</span>, or a quick story that
+                helps a stakeholder get the key takeaway in minutes.
+              </p>
+              <p class="pp-text">
+                Outside of spreadsheets and code, I would say I am pretty easygoing but persistent. I don't mind sticking
+                with a tough problem for a while, but I also know when to pause, step back, and ask for a different
+                perspective. I work best in teams where people are honest and direct, and I try to communicate in the
+                same straightforward but respectful way.
+              </p>
+              <span class="pp-turn" aria-hidden="true">turn the page ↗</span>
+              <span class="pp-num">02</span>
+            </div>
+
+            <!-- 第 3 页：签注（三项特质） -->
+            <div class="pp-page" data-page="3">
+              <div class="pp-page-head"><span>ENDORSEMENTS</span><span>PAGE 03</span></div>
+              <p class="pp-text">
+                I also enjoy travelling when time allows, and I often use weekends to explore new places.
+                That same curiosity carries into how I work with data: explore first, ask the right questions
+                along the way, then refine the findings into a clear and structured story.
+              </p>
+              <ol class="pp-endorse">
+                <li><b>Analytical mindset</b> I break problems into smaller pieces and look for the pattern before jumping to conclusions.</li>
+                <li><b>Collaborative</b> I'd rather ask a "silly" question early than guess and get it wrong.</li>
+                <li><b>Quietly adventurous</b> Whether it's a new dataset or a new country, I enjoy figuring things out as I go.</li>
+              </ol>
+              <span class="pp-num">03</span>
+            </div>
+
+            <!-- 第 4 页：签证印章 -->
+            <div class="pp-page pp-visas" data-page="4">
+              <div class="pp-page-head"><span>VISAS · TRAITS</span><span>PAGE 04</span></div>
+              <div class="pp-stamps" id="ppStamps">
+                <button type="button" class="stamp s-circle" style="--ink:#2F4A7A;--r:-12deg;left:4%;top:6%"><span class="st-top">ADMITTED</span><b>Curious</b><span class="st-sub">by nature</span></button>
+                <button type="button" class="stamp s-rect" style="--ink:#8E2A3A;--r:7deg;left:50%;top:4%"><span class="st-top">ENTRY · 入境</span><b>Detail-oriented</b><span class="st-sub">checked twice</span></button>
+                <button type="button" class="stamp s-oval" style="--ink:#2E6B4A;--r:-4deg;left:10%;top:38%"><span class="st-top">CLEARED</span><b>Calm</b><span class="st-sub">under pressure</span></button>
+                <button type="button" class="stamp s-hex" style="--ink:#5B3F7A;--r:10deg;left:56%;top:36%"><span class="st-top">VISA</span><b>Team player</b><span class="st-sub">valid everywhere</span></button>
+                <button type="button" class="stamp s-rect s-wide" style="--ink:var(--btn-color);--r:-6deg;left:20%;top:68%"><span class="st-top">PERMANENT RESIDENT</span><b>Always learning</b><span class="st-sub">no expiry date</span></button>
+              </div>
+              <span class="pp-num">04</span>
+            </div>
+          </div>
+
+          <div class="pp-controls">
+            <button type="button" class="pp-btn" data-dir="-1" aria-label="Previous page">←</button>
+            <span class="pp-indicator" aria-live="polite">Spread 1 / 2</span>
+            <button type="button" class="pp-btn" data-dir="1" aria-label="Next page">→</button>
           </div>
         </div>
-
-        <div class="trait-grid reveal">
-          <div class="trait-card">
-            <span class="trait-num">01</span>
-            <h3 class="trait-title">Analytical Mindset</h3>
-            <p class="trait-desc">I naturally break problems down into smaller pieces and look for the pattern before jumping to conclusions.</p>
-          </div>
-          <div class="trait-card">
-            <span class="trait-num">02</span>
-            <h3 class="trait-title">Collaborative</h3>
-            <p class="trait-desc">I work best when ideas are shared openly — I'd rather ask a "silly" question early than guess and get it wrong.</p>
-          </div>
-          <div class="trait-card">
-            <span class="trait-num">03</span>
-            <h3 class="trait-title">Quietly Adventurous</h3>
-            <p class="trait-desc">Whether it's a new dataset or a new country, I'm drawn to the unfamiliar and enjoy figuring things out as I go.</p>
-          </div>
-        </div>
-
       </section>
 
-      <!-- ============ 经历 ============ -->
-      <!-- <section class="section" id="experience">
+      <!-- ============ 经历 EXPERIENCE —— 登机牌 ============ -->
+      <section class="section" id="experience">
 
         <div class="sec-header reveal">
           <div class="sec-title-group">
@@ -1431,376 +407,128 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
           <span class="sec-folio">// 02</span>
         </div>
 
-        <div class="article-item reveal">
-          <div class="article-date"><span class="yr">2025</span>Jan – May</div>
-          <div>
-            <h3 class="article-org">AstraZeneca</h3>
-            <p class="article-role">Innovation &amp; Strategy Intern</p>
-            <div class="article-bullets">
-              <div class="article-bullet"><span class="mark">—</span>
-                Partnered with trainers and internal stakeholders to support digital upskilling programs
-                for <span class="hl">100+ participants</span>, enabling adoption of self-service reporting
-                and automation tools, resulting in improved workflow efficiency and a stronger data-driven
-                decision-making culture.
-              </div>
-              <div class="article-bullet"><span class="mark">—</span>
-                Consulted on and supported over <span class="hl">40 automation and data analytics projects</span>
-                within the finance function in Kuala Lumpur, enabling smoother financial reporting and
-                providing stakeholders with a more comprehensive view of financial processes.
-              </div>
-              <div class="article-bullet"><span class="mark">—</span>
-                Developed and implemented automation solutions across multiple departments, saving an
-                estimated <span class="hl">10–200 working hours annually per project</span>.
-              </div>
-              <div class="article-bullet"><span class="mark">—</span>
-                Delivered over <span class="hl">15 automation initiatives</span>, including SAP Data
-                Extraction, BSR Automation, OCR Systems, Automated Inquiry Resolution Platform, and Leaver
-                Tracker, collectively enhancing process efficiency and reducing manual workload.
-              </div>
-            </div>
-            <div class="article-tags">
-              <span class="article-tag">10–200 hrs saved / project</span>
-              <span class="article-tag">40+ projects</span>
-              <span class="article-tag">Python</span>
-              <span class="article-tag">Power BI</span>
-              <span class="article-tag">SAP</span>
-              <span class="article-tag">OCR</span>
-            </div>
-          </div>
-        </div>
+        <p class="sec-lead reveal">Every stop so far, one boarding pass at a time. <span class="mono-hint">Tear a stub to read the itinerary.</span></p>
 
-        <div class="article-item reveal">
-          <div class="article-date"><span class="yr">2024</span>July</div>
-          <div>
-            <h3 class="article-org">Final Year Project</h3>
-            <p class="article-role">Social Media Sentiment Analysis — Taylor Swift's Eras Tour (Singapore)</p>
-            <div class="article-bullets">
-              <div class="article-bullet"><span class="mark">—</span>
-                Conducted a <span class="hl">large-scale sentiment analysis</span> on social media data to
-                evaluate public reactions toward the concert announcement in Singapore.
+        <div class="flight-log" id="flightLog">
+          <div class="flight-rail" aria-hidden="true"><span class="flight-plane">
+            <svg viewBox="0 0 24 24"><path fill="currentColor" d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+          </span></div>
+
+          <!-- 01 — ASTRAZENECA -->
+          <article class="bpass reveal is-open">
+            <div class="bp-card">
+              <div class="bp-main">
+                <div class="bp-head"><span class="bp-airline">✈ TZH AIRWAYS</span><span class="bp-kind">BOARDING PASS</span><span class="bp-class">INTERN CLASS</span></div>
+                <div class="bp-route">
+                  <div class="bp-port"><b>FYP</b><span>Final Year Project</span></div>
+                  <div class="bp-path"><i></i><span>JAN — MAY 2025</span></div>
+                  <div class="bp-port to"><b>AZN</b><span>AstraZeneca</span></div>
+                </div>
+                <h3 class="bp-org">AstraZeneca</h3>
+                <p class="bp-role">Innovation &amp; Strategy Intern</p>
+                <div class="bp-fields">
+                  <div><span>Passenger</span><b>TEOH ZI HENG</b></div>
+                  <div><span>Flight</span><b>TZH 2501</b></div>
+                  <div><span>Gate</span><b>KUALA LUMPUR</b></div>
+                  <div><span>Status</span><b class="bp-landed">LANDED ✓</b></div>
+                </div>
               </div>
-              <div class="article-bullet"><span class="mark">—</span>
-                Delivered an analytical report on audience emotions and engagement trends, identifying key
-                behavioral patterns and engagement preferences from the data.
-              </div>
-              <div class="article-bullet"><span class="mark">—</span>
-                Communicated sentiment trends through data visualization and storytelling to help
-                audiences understand the overall public impact and reaction.
-              </div>
-              <div class="article-bullet"><span class="mark">—</span>
-                Utilized <span class="hl">R Studio</span> for text mining and sentiment classification, and
-                <span class="hl">Tableau</span> for data visualization and insight presentation.
+              <div class="bp-stub">
+                <span class="bp-stub-k">FLIGHT</span><b>TZH 2501</b>
+                <span class="bp-stub-k">CLASS</span><b>INTERN</b>
+                <span class="bp-barcode" aria-hidden="true"></span>
+                <button type="button" class="bp-tear" aria-expanded="true"><span class="t-open">Tear to open ↓</span><span class="t-close">Fold it back ↑</span></button>
               </div>
             </div>
-            <div class="article-tags">
-              <span class="article-tag">R Studio</span>
-              <span class="article-tag">Tableau</span>
-              <span class="article-tag">Text Mining</span>
-              <span class="article-tag">NLP</span>
-            </div>
-          </div>
-        </div>
+            <div class="bp-itinerary"><div class="bp-it-inner">
+              <p class="bp-it-head">ITINERARY · 4 STOPS</p>
+              <ul class="bp-bullets">
+                <li>Partnered with trainers and internal stakeholders to support digital upskilling programs for <span class="hl hl-nowrap">100+ participants</span>, enabling adoption of self-service reporting and automation tools, improving workflow efficiency and building a stronger data-driven decision-making culture.</li>
+                <li>Consulted on and supported over <span class="hl">40 automation and data analytics projects</span> within the finance function in Kuala Lumpur, enabling smoother financial reporting and giving stakeholders a more comprehensive view of financial processes.</li>
+                <li>Developed and implemented automation solutions across multiple departments, saving an estimated <span class="hl">10–200 working hours annually per project</span>.</li>
+                <li>Delivered over <span class="hl hl-nowrap">15 automation initiatives</span>, including SAP Data Extraction, BSR Automation, OCR Systems, Automated Inquiry Resolution Platform, and Leaver Tracker, collectively enhancing process efficiency and reducing manual workload.</li>
+              </ul>
+              <div class="bp-tags"><span>10–200 hrs saved / project</span><span>40+ projects</span><span>Python</span><span>Power BI</span><span>SAP</span><span>OCR</span></div>
+            </div></div>
+          </article>
 
-        <div class="article-item reveal">
-          <div class="article-date"><span class="yr">2024</span>May</div>
-          <div>
-            <h3 class="article-org">Data Spark Competition</h3>
-            <p class="article-role">Competitor — Top 6 Finalist</p>
-            <div class="article-bullets">
-              <div class="article-bullet"><span class="mark">—</span>
-                Achieved <span class="hl">Top 6</span> in the competition by analyzing global QS university
-                datasets to identify trends in international student distribution, research output, and
-                institutional performance.
+          <!-- 02 — FINAL YEAR PROJECT -->
+          <article class="bpass reveal">
+            <div class="bp-card">
+              <div class="bp-main">
+                <div class="bp-head"><span class="bp-airline">✈ TZH AIRWAYS</span><span class="bp-kind">BOARDING PASS</span><span class="bp-class">CAPSTONE CLASS</span></div>
+                <div class="bp-route">
+                  <div class="bp-port"><b>DSC</b><span>Data Spark</span></div>
+                  <div class="bp-path"><i></i><span>JULY 2024</span></div>
+                  <div class="bp-port to"><b>FYP</b><span>Final Year Project</span></div>
+                </div>
+                <h3 class="bp-org">Final Year Project</h3>
+                <p class="bp-role">Social Media Sentiment Analysis — Taylor Swift's Eras Tour (Singapore)</p>
+                <div class="bp-fields">
+                  <div><span>Passenger</span><b>TEOH ZI HENG</b></div>
+                  <div><span>Flight</span><b>TZH 2407</b></div>
+                  <div><span>Tools</span><b>R STUDIO · TABLEAU</b></div>
+                  <div><span>Status</span><b class="bp-landed">LANDED ✓</b></div>
+                </div>
               </div>
-              <div class="article-bullet"><span class="mark">—</span>
-                Collaborated in a team to deliver data-driven insights and present findings on stage to
-                judges and participants, demonstrating strong analytical and presentation skills.
+              <div class="bp-stub">
+                <span class="bp-stub-k">FLIGHT</span><b>TZH 2407</b>
+                <span class="bp-stub-k">CLASS</span><b>CAPSTONE</b>
+                <span class="bp-barcode" aria-hidden="true"></span>
+                <button type="button" class="bp-tear" aria-expanded="false"><span class="t-open">Tear to open ↓</span><span class="t-close">Fold it back ↑</span></button>
               </div>
             </div>
-            <div class="article-tags">
-              <span class="article-tag">Top 6 Finalist</span>
-              <span class="article-tag">Data Analysis</span>
-              <span class="article-tag">Presentation</span>
+            <div class="bp-itinerary"><div class="bp-it-inner">
+              <p class="bp-it-head">ITINERARY · 4 STOPS</p>
+              <ul class="bp-bullets">
+                <li>Conducted a <span class="hl">large-scale sentiment analysis</span> on social media data to evaluate public reactions toward the concert announcement in Singapore.</li>
+                <li>Delivered an analytical report on audience emotions and engagement trends, identifying key behavioral patterns and engagement preferences from the data.</li>
+                <li>Communicated sentiment trends through data visualization and storytelling to help audiences understand the overall public impact and reaction.</li>
+                <li>Utilized <span class="hl hl-nowrap">R Studio</span> for text mining and sentiment classification, and <span class="hl hl-nowrap">Tableau</span> for data visualization and insight presentation.</li>
+              </ul>
+              <div class="bp-tags"><span>R Studio</span><span>Tableau</span><span>Text Mining</span><span>NLP</span></div>
+            </div></div>
+          </article>
+
+          <!-- 03 — DATA SPARK COMPETITION -->
+          <article class="bpass reveal">
+            <div class="bp-card">
+              <div class="bp-main">
+                <div class="bp-head"><span class="bp-airline">✈ TZH AIRWAYS</span><span class="bp-kind">BOARDING PASS</span><span class="bp-class">FINALIST CLASS</span></div>
+                <div class="bp-route">
+                  <div class="bp-port"><b>SUT</b><span>Swinburne</span></div>
+                  <div class="bp-path"><i></i><span>MAY 2024</span></div>
+                  <div class="bp-port to"><b>DSC</b><span>Data Spark</span></div>
+                </div>
+                <h3 class="bp-org">Data Spark Competition</h3>
+                <p class="bp-role">Competitor — Top 6 Finalist</p>
+                <div class="bp-fields">
+                  <div><span>Passenger</span><b>TEOH ZI HENG</b></div>
+                  <div><span>Flight</span><b>TZH 2405</b></div>
+                  <div><span>Result</span><b>TOP 6</b></div>
+                  <div><span>Status</span><b class="bp-landed">LANDED ✓</b></div>
+                </div>
+              </div>
+              <div class="bp-stub">
+                <span class="bp-stub-k">FLIGHT</span><b>TZH 2405</b>
+                <span class="bp-stub-k">CLASS</span><b>FINALIST</b>
+                <span class="bp-barcode" aria-hidden="true"></span>
+                <button type="button" class="bp-tear" aria-expanded="false"><span class="t-open">Tear to open ↓</span><span class="t-close">Fold it back ↑</span></button>
+              </div>
             </div>
-          </div>
+            <div class="bp-itinerary"><div class="bp-it-inner">
+              <p class="bp-it-head">ITINERARY · 2 STOPS</p>
+              <ul class="bp-bullets">
+                <li>Achieved <span class="hl hl-nowrap">Top 6</span> in the competition by analyzing global QS university datasets to identify trends in international student distribution, research output, and institutional performance.</li>
+                <li>Collaborated in a team to deliver data-driven insights and present findings on stage to judges and participants, demonstrating strong analytical and presentation skills.</li>
+              </ul>
+              <div class="bp-tags"><span>Top 6 Finalist</span><span>Data Analysis</span><span>Presentation</span></div>
+            </div></div>
+          </article>
         </div>
+      </section>
 
-      </section> -->
-
-      <section class="section" id="experience">
-
-  <!-- =====================================================
-       SECTION HEADER
-  ====================================================== -->
-  <div class="sec-header reveal">
-    <div class="sec-title-group">
-      <p class="sec-eyebrow">
-        <span class="slash">//</span>
-        career &amp; projects
-      </p>
-
-      <h2 class="sec-title">Experience</h2>
-    </div>
-
-    <span class="sec-folio">// 02</span>
-  </div>
-
-
-  <!-- =====================================================
-       01 — ASTRAZENECA
-  ====================================================== -->
-  <div class="article-item reveal">
-
-    <!-- Date -->
-    <div class="article-date">
-      <span class="yr">2025</span>
-      Jan – May
-    </div>
-
-    <!-- Content -->
-    <div class="article-content">
-
-      <h3 class="article-org">
-        AstraZeneca
-      </h3>
-
-      <p class="article-role">
-        Innovation &amp; Strategy Intern
-      </p>
-
-
-      <!-- Bullet Points -->
-      <div class="article-bullets">
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Partnered with trainers and internal stakeholders to support
-            digital upskilling programs for
-            <span class="hl hl-nowrap">100+ participants</span>,
-            enabling adoption of self-service reporting and automation tools,
-            resulting in improved workflow efficiency and a stronger
-            data-driven decision-making culture.
-          </span>
-        </div>
-
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Consulted on and supported over
-            <span class="hl">
-              40 automation and data analytics projects
-            </span>
-            within the finance function in Kuala Lumpur, enabling smoother
-            financial reporting and providing stakeholders with a more
-            comprehensive view of financial processes.
-          </span>
-        </div>
-
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Developed and implemented automation solutions across multiple
-            departments, saving an estimated
-            <span class="hl">
-              10–200 working hours annually per project
-            </span>.
-          </span>
-        </div>
-
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Delivered over
-            <span class="hl hl-nowrap">
-              15 automation initiatives
-            </span>,
-            including SAP Data Extraction, BSR Automation, OCR Systems,
-            Automated Inquiry Resolution Platform, and Leaver Tracker,
-            collectively enhancing process efficiency and reducing manual
-            workload.
-          </span>
-        </div>
-
-      </div>
-
-
-      <!-- Tags -->
-      <div class="article-tags">
-        <span class="article-tag">10–200 hrs saved / project</span>
-        <span class="article-tag">40+ projects</span>
-        <span class="article-tag">Python</span>
-        <span class="article-tag">Power BI</span>
-        <span class="article-tag">SAP</span>
-        <span class="article-tag">OCR</span>
-      </div>
-
-    </div>
-  </div>
-
-
-  <!-- =====================================================
-       02 — FINAL YEAR PROJECT
-  ====================================================== -->
-  <div class="article-item reveal">
-
-    <!-- Date -->
-    <div class="article-date">
-      <span class="yr">2024</span>
-      July
-    </div>
-
-    <!-- Content -->
-    <div class="article-content">
-
-      <h3 class="article-org">
-        Final Year Project
-      </h3>
-
-      <p class="article-role">
-        Social Media Sentiment Analysis —
-        Taylor Swift's Eras Tour (Singapore)
-      </p>
-
-
-      <!-- Bullet Points -->
-      <div class="article-bullets">
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Conducted a
-            <span class="hl">
-              large-scale sentiment analysis
-            </span>
-            on social media data to evaluate public reactions toward the
-            concert announcement in Singapore.
-          </span>
-        </div>
-
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Delivered an analytical report on audience emotions and engagement
-            trends, identifying key behavioral patterns and engagement
-            preferences from the data.
-          </span>
-        </div>
-
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Communicated sentiment trends through data visualization and
-            storytelling to help audiences understand the overall public
-            impact and reaction.
-          </span>
-        </div>
-
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Utilized
-            <span class="hl hl-nowrap">R Studio</span>
-            for text mining and sentiment classification, and
-            <span class="hl hl-nowrap">Tableau</span>
-            for data visualization and insight presentation.
-          </span>
-        </div>
-
-      </div>
-
-
-      <!-- Tags -->
-      <div class="article-tags">
-        <span class="article-tag">R Studio</span>
-        <span class="article-tag">Tableau</span>
-        <span class="article-tag">Text Mining</span>
-        <span class="article-tag">NLP</span>
-      </div>
-
-    </div>
-  </div>
-
-
-  <!-- =====================================================
-       03 — DATA SPARK COMPETITION
-  ====================================================== -->
-  <div class="article-item reveal">
-
-    <!-- Date -->
-    <div class="article-date">
-      <span class="yr">2024</span>
-      May
-    </div>
-
-    <!-- Content -->
-    <div class="article-content">
-
-      <h3 class="article-org">
-        Data Spark Competition
-      </h3>
-
-      <p class="article-role">
-        Competitor — Top 6 Finalist
-      </p>
-
-
-      <!-- Bullet Points -->
-      <div class="article-bullets">
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Achieved
-            <span class="hl hl-nowrap">Top 6</span>
-            in the competition by analyzing global QS university datasets
-            to identify trends in international student distribution,
-            research output, and institutional performance.
-          </span>
-        </div>
-
-
-        <div class="article-bullet">
-          <span class="mark">—</span>
-
-          <span class="bullet-text">
-            Collaborated in a team to deliver data-driven insights and present
-            findings on stage to judges and participants, demonstrating strong
-            analytical and presentation skills.
-          </span>
-        </div>
-
-      </div>
-
-
-      <!-- Tags -->
-      <div class="article-tags">
-        <span class="article-tag">Top 6 Finalist</span>
-        <span class="article-tag">Data Analysis</span>
-        <span class="article-tag">Presentation</span>
-      </div>
-
-    </div>
-  </div>
-
-</section>
-
-      <!-- ============ 教育 ============ -->
+      <!-- ============ 教育 EDUCATION —— 成绩单卷轴 ============ -->
       <section class="section" id="education">
 
         <div class="sec-header reveal">
@@ -1811,29 +539,53 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
           <span class="sec-folio">// 03</span>
         </div>
 
-        <div class="edu-grid reveal">
-          <div class="edu-card">
-            <p class="edu-level">Bachelor's Degree</p>
-            <h3 class="edu-degree">Bachelor of Information System<br>Major in Data Analytics</h3>
-            <p class="edu-school">Swinburne University of Technology</p>
-            <div class="edu-meta-row">
-              <span class="edu-date">Aug 2022 – 2025</span>
-              <div><div class="edu-gpa">3.45</div><div class="edu-gpa-label">CGPA</div></div>
+        <div class="report reveal" id="reportCard">
+          <div class="rc-rod rc-top" aria-hidden="true"><i></i></div>
+          <div class="rc-paper" id="rcPaper">
+            <div class="rc-inner">
+              <div class="rc-head">
+                <div>
+                  <p class="rc-kicker">ACADEMIC RECORD · 成绩单</p>
+                  <h3 class="rc-title">Report Card</h3>
+                </div>
+                <dl class="rc-student">
+                  <div><dt>Student</dt><dd>Teoh Zi Heng</dd></div>
+                  <div><dt>Period</dt><dd>2020 — 2025</dd></div>
+                </dl>
+              </div>
+
+              <div class="rc-table" role="table" aria-label="Education record">
+                <div class="rc-row rc-th" role="row">
+                  <span role="columnheader">Level</span><span role="columnheader">Programme &amp; institution</span><span role="columnheader">Period</span><span role="columnheader">CGPA</span>
+                </div>
+                <div class="rc-row" role="row">
+                  <span role="cell" class="rc-level">Bachelor's</span>
+                  <span role="cell"><b>Bachelor of Information Systems</b><em>Major in Data Analytics</em><small>Swinburne University of Technology</small></span>
+                  <span role="cell" class="rc-period">Aug 2022 – 2025</span>
+                  <span role="cell" class="rc-grade"><b>3.45</b><svg class="rc-circle" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 6 C78 4 96 16 94 32 C92 50 66 57 44 55 C20 53 4 44 6 28 C8 14 28 6 56 7"/></svg></span>
+                </div>
+                <div class="rc-row" role="row">
+                  <span role="cell" class="rc-level">Foundation</span>
+                  <span role="cell"><b>Foundation in Arts</b><small>Universiti Tunku Abdul Rahman (UTAR)</small></span>
+                  <span role="cell" class="rc-period">Mar 2020 – Mar 2021</span>
+                  <span role="cell" class="rc-grade"><b>3.50</b><svg class="rc-circle" viewBox="0 0 100 60" aria-hidden="true"><path d="M50 6 C78 4 96 16 94 32 C92 50 66 57 44 55 C20 53 4 44 6 28 C8 14 28 6 56 7"/></svg></span>
+                </div>
+              </div>
+
+              <div class="rc-foot">
+                <p class="rc-remarks"><span class="rc-k">Remarks</span> Majored in Data Analytics. Capstone: a large-scale social media sentiment analysis in R Studio and Tableau. <span class="rc-self">Self-assessment: curious, persistent, always asks one more question.</span></p>
+                <div class="rc-stamp" aria-hidden="true"><span>GRADUATED</span><b>2025</b><span>✦ SWINBURNE ✦</span></div>
+              </div>
             </div>
           </div>
-          <div class="edu-card">
-            <p class="edu-level">Foundation</p>
-            <h3 class="edu-degree">Foundation in Arts</h3>
-            <p class="edu-school">Universiti Tunku Abdul Rahman (UTAR)</p>
-            <div class="edu-meta-row">
-              <span class="edu-date">Mar 2020 – Mar 2021</span>
-              <div><div class="edu-gpa">3.50</div><div class="edu-gpa-label">CGPA</div></div>
-            </div>
+          <div class="rc-rod rc-bottom">
+            <i aria-hidden="true"></i>
+            <button type="button" class="rc-toggle" aria-expanded="false" aria-controls="rcPaper"><span class="t-open">Unroll the report card ↓</span><span class="t-close">Roll it up ↑</span></button>
           </div>
         </div>
       </section>
 
-      <!-- ============ 技能 ============ -->
+      <!-- ============ 技能 SKILLS —— 数据终端 ============ -->
       <section class="section" id="skills">
 
         <div class="sec-header reveal">
@@ -1844,74 +596,55 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
           <span class="sec-folio">// 04</span>
         </div>
 
-        <div class="skills-grid reveal">
-          <div class="skill-group">
-            <p class="skill-group-title">Programming &amp; Data</p>
-            <div class="skill-list">
-              <div class="skill-item">
-                <div class="skill-row"><span class="skill-name">Python (Pandas, OpenPyXL, Selenium, Pytesseract)</span><span class="skill-level">Advanced</span></div>
-                <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:85%"></div></div>
-              </div>
-              <div class="skill-item">
-                <div class="skill-row"><span class="skill-name">SQL</span><span class="skill-level">Proficient</span></div>
-                <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:78%"></div></div>
-              </div>
-              <div class="skill-item">
-                <div class="skill-row"><span class="skill-name">R Studio</span><span class="skill-level">Proficient</span></div>
-                <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:70%"></div></div>
-              </div>
+        <p class="sec-lead reveal">My toolkit, served from a tiny console. <span class="mono-hint">Type <b>help</b>, or tap a command below.</span></p>
+
+        <div class="term reveal" id="skillTerm">
+          <div class="term-bar">
+            <span class="term-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="term-title">tzh@portfolio: ~/skills</span>
+            <span class="term-status"><i></i>online</span>
+          </div>
+
+          <div class="term-screen" id="termScreen" role="log" aria-live="polite" tabindex="0">
+            <!-- 技能数据唯一来源：JS 读取这里的 data-* 生成终端输出；无 JS 时直接显示为列表 -->
+            <div class="term-static" id="termData">
+              <p class="t-head"># Programming &amp; Data</p>
+              <ul>
+                <li data-group="Programming &amp; Data" data-name="Python" data-detail="Pandas, OpenPyXL, Selenium, Pytesseract" data-pct="85" data-level="Advanced">Python (Pandas, OpenPyXL, Selenium, Pytesseract) — Advanced</li>
+                <li data-group="Programming &amp; Data" data-name="SQL" data-pct="78" data-level="Proficient">SQL — Proficient</li>
+                <li data-group="Programming &amp; Data" data-name="R Studio" data-pct="70" data-level="Proficient">R Studio — Proficient</li>
+              </ul>
+              <p class="t-head"># BI &amp; Visualisation</p>
+              <ul>
+                <li data-group="BI &amp; Visualisation" data-name="Power BI" data-pct="82" data-level="Advanced">Power BI — Advanced</li>
+                <li data-group="BI &amp; Visualisation" data-name="Tableau" data-pct="80" data-level="Advanced">Tableau — Advanced</li>
+                <li data-group="BI &amp; Visualisation" data-name="Microsoft Excel" data-pct="88" data-level="Advanced">Microsoft Excel — Advanced</li>
+              </ul>
+              <p class="t-head"># Tools &amp; Platforms</p>
+              <ul data-list="tools"><li>Power Apps</li><li>Front End Web Dev</li><li>SAP Data Extraction</li><li>OCR Systems</li><li>BSR Automation</li></ul>
+              <p class="t-head"># Professional Skills</p>
+              <ul data-list="soft"><li>Data Storytelling</li><li>Stakeholder Comms</li><li>Problem Solving</li><li>Project Consulting</li><li>Process Automation</li><li>Digital Upskilling</li><li>Team Collaboration</li></ul>
             </div>
           </div>
 
-          <div class="skill-group">
-            <p class="skill-group-title">BI &amp; Visualisation</p>
-            <div class="skill-list">
-              <div class="skill-item">
-                <div class="skill-row"><span class="skill-name">Power BI</span><span class="skill-level">Advanced</span></div>
-                <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:82%"></div></div>
-              </div>
-              <div class="skill-item">
-                <div class="skill-row"><span class="skill-name">Tableau</span><span class="skill-level">Advanced</span></div>
-                <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:80%"></div></div>
-              </div>
-              <div class="skill-item">
-                <div class="skill-row"><span class="skill-name">Microsoft Excel</span><span class="skill-level">Advanced</span></div>
-                <div class="skill-bar-bg"><div class="skill-bar-fill" style="width:88%"></div></div>
-              </div>
-            </div>
-          </div>
+          <form class="term-input" id="termForm" autocomplete="off">
+            <label for="termIn" class="term-prompt">tzh@portfolio:~$</label>
+            <input id="termIn" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="send" placeholder="type help" aria-label="Terminal command" />
+          </form>
 
-          
-
-          <div class="skill-group">
-            <p class="skill-group-title">Tools &amp; Platforms</p>
-            <div class="tools-cloud">
-              <span class="tool-tag">Power Apps</span>
-              <span class="tool-tag">Front End Web Dev</span>
-              <span class="tool-tag">SAP Data Extraction</span>
-              <span class="tool-tag">OCR Systems</span>
-              <span class="tool-tag">BSR Automation</span>
-            </div>
-          </div>
-
-          <div class="skill-group">
-            <p class="skill-group-title">Professional Skills</p>
-            <div class="tools-cloud">
-              <span class="tool-tag">Data Storytelling</span>
-              <span class="tool-tag">Stakeholder Comms</span>
-              <span class="tool-tag">Problem Solving</span>
-              <span class="tool-tag">Project Consulting</span>
-              <span class="tool-tag">Process Automation</span>
-              <span class="tool-tag">Digital Upskilling</span>
-              <span class="tool-tag">Team Collaboration</span>
-            </div>
+          <div class="term-chips" aria-label="Quick commands">
+            <button type="button" data-cmd="skills">skills</button>
+            <button type="button" data-cmd="tools">tools</button>
+            <button type="button" data-cmd="soft">soft-skills</button>
+            <button type="button" data-cmd="whoami">whoami</button>
+            <button type="button" data-cmd="contact">contact</button>
+            <button type="button" data-cmd="pets">pets</button>
+            <button type="button" data-cmd="clear">clear</button>
           </div>
         </div>
       </section>
 
-      
-
-      <!-- ============ 作品集 PORTFOLIO ============ -->
+      <!-- ============ 作品集 PORTFOLIO —— 文件柜 ============ -->
       <section class="section" id="portfolio">
 
         <div class="sec-header reveal">
@@ -1925,7 +658,7 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
         <div class="portfolio-intro reveal">
           <p class="portfolio-intro-copy">
             A focused collection of practical builds, data products, and experimental side projects.
-            Choose a shelf below to open the full project archive with GitHub and live-demo links.
+            Pull a drawer to peek at the files, or open the full archive for GitHub and live-demo links.
           </p>
           <a class="portfolio-archive-link" href="archive.html">
             // Archive — All Projects
@@ -1933,46 +666,50 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
           </a>
         </div>
 
-        <div class="portfolio-category-grid">
-          <a class="portfolio-category-card reveal reveal-delay-1" href="archive.html?category=applied-work" aria-label="Open Applied Work projects">
-            <div class="portfolio-card-top">
-              <span class="portfolio-card-index">01 / APPLIED</span>
-              <span class="portfolio-card-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M12 12v4"/></svg>
-              </span>
-            </div>
-            <h3 class="portfolio-card-title">Applied Work</h3>
-            <p class="portfolio-card-desc">Automation, AI pipelines, practical systems, and end-to-end builds designed around real problems.</p>
-            <div class="portfolio-card-cta"><span>Explore Projects</span><span class="portfolio-card-arrow">→</span></div>
-          </a>
+        <div class="cabinet reveal" id="cabinet">
+          <div class="cab-top"><span class="cab-plate">TZH · PROJECT FILES</span></div>
 
-          <a class="portfolio-category-card reveal reveal-delay-2" href="archive.html?category=dashboard" aria-label="Open Dashboard projects">
-            <div class="portfolio-card-top">
-              <span class="portfolio-card-index">02 / DASHBOARD</span>
-              <span class="portfolio-card-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 16v-5M12 16V8M16 16v-3"/></svg>
-              </span>
-            </div>
-            <h3 class="portfolio-card-title">Dashboard</h3>
-            <p class="portfolio-card-desc">Business intelligence, analytics storytelling, KPI systems, and decision-focused visualisation work.</p>
-            <div class="portfolio-card-cta"><span>Explore Projects</span><span class="portfolio-card-arrow">→</span></div>
-          </a>
+          <div class="drawer" data-cat="applied-work">
+            <div class="drawer-body"><div class="drawer-inner">
+              <div class="folders" data-folders="applied-work"></div>
+              <a class="drawer-all" href="archive.html?category=applied-work">Open the whole drawer →</a>
+            </div></div>
+            <button type="button" class="drawer-front" aria-expanded="false">
+              <span class="drawer-card"><small>01 / APPLIED</small><b>Applied Work</b><em>Automation, AI pipelines and end-to-end builds</em></span>
+              <span class="drawer-handle" aria-hidden="true"></span>
+              <span class="drawer-count" data-count-for="applied-work"></span>
+            </button>
+          </div>
 
-          <a class="portfolio-category-card reveal reveal-delay-3" href="archive.html?category=arcade" aria-label="Open Arcade projects">
-            <div class="portfolio-card-top">
-              <span class="portfolio-card-index">03 / ARCADE</span>
-              <span class="portfolio-card-icon" aria-hidden="true">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9h12l2 9H4l2-9Z"/><path d="M9 13h4M11 11v4"/><circle cx="16.5" cy="13" r=".8" fill="currentColor" stroke="none"/></svg>
-              </span>
-            </div>
-            <h3 class="portfolio-card-title">Arcade</h3>
-            <p class="portfolio-card-desc">Smaller experiments, interactive concepts, playful prototypes, and things built simply to learn by making.</p>
-            <div class="portfolio-card-cta"><span>Explore Projects</span><span class="portfolio-card-arrow">→</span></div>
-          </a>
+          <div class="drawer" data-cat="dashboard">
+            <div class="drawer-body"><div class="drawer-inner">
+              <div class="folders" data-folders="dashboard"></div>
+              <a class="drawer-all" href="archive.html?category=dashboard">Open the whole drawer →</a>
+            </div></div>
+            <button type="button" class="drawer-front" aria-expanded="false">
+              <span class="drawer-card"><small>02 / DASHBOARD</small><b>Dashboard</b><em>BI, KPI systems and analytics storytelling</em></span>
+              <span class="drawer-handle" aria-hidden="true"></span>
+              <span class="drawer-count" data-count-for="dashboard"></span>
+            </button>
+          </div>
+
+          <div class="drawer" data-cat="arcade">
+            <div class="drawer-body"><div class="drawer-inner">
+              <div class="folders" data-folders="arcade"></div>
+              <a class="drawer-all" href="archive.html?category=arcade">Open the whole drawer →</a>
+            </div></div>
+            <button type="button" class="drawer-front" aria-expanded="false">
+              <span class="drawer-card"><small>03 / ARCADE</small><b>Arcade</b><em>Experiments and playful prototypes</em></span>
+              <span class="drawer-handle" aria-hidden="true"></span>
+              <span class="drawer-count" data-count-for="arcade"></span>
+            </button>
+          </div>
+
+          <div class="cab-base" aria-hidden="true"><i></i><i></i></div>
         </div>
       </section>
 
-      <!-- ============ 荣誉/成就 ============ -->
+      <!-- ============ 荣誉/成就 ACHIEVEMENTS —— 软木板 ============ -->
       <section class="section" id="achievements">
 
         <div class="sec-header reveal">
@@ -1983,89 +720,157 @@ footer { text-align: center; padding: 36px 24px; font-family: var(--font-mono); 
           <span class="sec-folio">// 06</span>
         </div>
 
-        <div class="achieve-grid">
-
-          <div class="achieve-card reveal">
-            <div class="achieve-photo-frame" data-photo-base="achievement-thumbnails/achievement-1">
-              <span class="photo-no">01</span>
-              <img alt="Data Spark Competition photo" />
-              <div class="achieve-photo-placeholder">
-                <span class="ph-icon">🖼</span>
-                <span class="ph-filename">achievement-1.png / .jpg / .jpeg</span>
-                <span class="ph-size">Photo coming soon</span>
-              </div>
-            </div>
-            <div class="achieve-date">MAY 2024</div>
-            <div class="achieve-title">Data Spark Competition</div>
-            <div class="achieve-sub">Top 6 Finalist</div>
-            <p class="achieve-desc">
-              Achieved <span class="hl">Top 6</span> among competing teams by analyzing global QS university
-              datasets to uncover trends in international student distribution, research output, and
-              institutional performance.
-            </p>
-            <p class="achieve-caption">A snapshot of the top six finalists being awarded certificates on stage.</p>
+        <div class="corkboard reveal" id="corkboard">
+          <div class="cork-bar">
+            <span class="cork-hint"><span class="only-fine">Drag the photos around · </span>tap one to read the back</span>
+            <button type="button" class="cork-tidy" id="corkTidy">Tidy up ✦</button>
           </div>
 
-          <div class="achieve-card reveal">
-            <div class="achieve-photo-frame" data-photo-base="achievement-thumbnails/achievement-2">
-              <span class="photo-no">02</span>
-              <img alt="AstraZeneca automation initiatives photo" />
-              <div class="achieve-photo-placeholder">
-                <span class="ph-icon">🖼</span>
-                <span class="ph-filename">achievement-2.png / .jpg / .jpeg</span>
-                <span class="ph-size">Photo coming soon</span>
+          <div class="cork-grid">
+            <article class="polaroid" style="--tilt:-4deg;--pin:#C9483B" tabindex="0" aria-label="Data Spark Competition, flip for details">
+              <span class="pin" aria-hidden="true"></span>
+              <div class="pol-inner">
+                <div class="pol-face pol-front">
+                  <div class="pol-photo" data-photo-base="achievement-thumbnails/achievement-1">
+                    <img alt="The top six finalists receiving certificates on stage" />
+                    <span class="pol-ph">achievement-1.jpg<br><small>photo coming soon</small></span>
+                  </div>
+                  <p class="pol-cap">Data Spark · Top 6</p>
+                  <span class="pol-date">MAY 2024</span>
+                </div>
+                <div class="pol-face pol-back">
+                  <span class="pol-date">MAY 2024</span>
+                  <h3>Data Spark Competition</h3>
+                  <p class="pol-sub">Top 6 Finalist</p>
+                  <p>Achieved <span class="hl">Top 6</span> among competing teams by analyzing global QS university datasets to uncover trends in international student distribution, research output, and institutional performance.</p>
+                  <p class="pol-note">A snapshot of the top six finalists being awarded certificates on stage.</p>
+                </div>
               </div>
-            </div>
-            <div class="achieve-date">JAN – MAY 2025</div>
-            <div class="achieve-title">15+ Automation Initiatives at AstraZeneca</div>
-            <div class="achieve-sub">10–200 hrs saved / project</div>
-            <p class="achieve-desc">
-              Delivered over <span class="hl">15 automation solutions</span> including SAP Data Extraction,
-              BSR Automation, OCR Systems, Automated Inquiry Resolution Platform, and Leaver Tracker.
-            </p>
-            <p class="achieve-caption">A snapshot of me presenting my completed project to a team of 20..</p>
+            </article>
+
+            <article class="polaroid" style="--tilt:3deg;--pin:#2F6FB0" tabindex="0" aria-label="15+ automation initiatives at AstraZeneca, flip for details">
+              <span class="pin" aria-hidden="true"></span>
+              <div class="pol-inner">
+                <div class="pol-face pol-front">
+                  <div class="pol-photo" data-photo-base="achievement-thumbnails/achievement-2">
+                    <img alt="Presenting a completed automation project to the team" />
+                    <span class="pol-ph">achievement-2.jpg<br><small>photo coming soon</small></span>
+                  </div>
+                  <p class="pol-cap">15+ automations · AZ</p>
+                  <span class="pol-date">JAN – MAY 2025</span>
+                </div>
+                <div class="pol-face pol-back">
+                  <span class="pol-date">JAN – MAY 2025</span>
+                  <h3>15+ Automation Initiatives at AstraZeneca</h3>
+                  <p class="pol-sub">10–200 hrs saved / project</p>
+                  <p>Delivered over <span class="hl">15 automation solutions</span> including SAP Data Extraction, BSR Automation, OCR Systems, Automated Inquiry Resolution Platform, and Leaver Tracker.</p>
+                  <p class="pol-note">A snapshot of me presenting my completed project to a team of 20.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="polaroid" style="--tilt:2.5deg;--pin:#3E8E5A" tabindex="0" aria-label="Final Year Project, flip for details">
+              <span class="pin" aria-hidden="true"></span>
+              <div class="pol-inner">
+                <div class="pol-face pol-front">
+                  <div class="pol-photo" data-photo-base="achievement-thumbnails/achievement-3">
+                    <img alt="Presenting the sentiment analysis dashboard built in Tableau" />
+                    <span class="pol-ph">achievement-3.jpg<br><small>photo coming soon</small></span>
+                  </div>
+                  <p class="pol-cap">FYP · highest grade</p>
+                  <span class="pol-date">JULY 2024</span>
+                </div>
+                <div class="pol-face pol-back">
+                  <span class="pol-date">JULY 2024</span>
+                  <h3>Final Year Project: Sentiment Analysis — Highest Grade</h3>
+                  <p class="pol-sub">Large-scale Social Media Study</p>
+                  <p>Conducted a large-scale sentiment analysis on social media reactions to Taylor Swift's Eras Tour announcement in Singapore, delivering an analytical report on public emotions and trends.</p>
+                  <p class="pol-note">Presenting the sentiment analysis dashboard built in Tableau.</p>
+                </div>
+              </div>
+            </article>
+
+            <article class="polaroid" style="--tilt:-2.5deg;--pin:#D9A520" tabindex="0" aria-label="Bachelor's degree, flip for details">
+              <span class="pin" aria-hidden="true"></span>
+              <div class="pol-inner">
+                <div class="pol-face pol-front">
+                  <div class="pol-photo" data-photo-base="achievement-thumbnails/achievement-4">
+                    <img alt="Outside the Swinburne campus on graduation day" />
+                    <span class="pol-ph">achievement-4.jpg<br><small>photo coming soon</small></span>
+                  </div>
+                  <p class="pol-cap">Graduated · CGPA 3.45</p>
+                  <span class="pol-date">AUG 2022 – 2025</span>
+                </div>
+                <div class="pol-face pol-back">
+                  <span class="pol-date">AUG 2022 – 2025</span>
+                  <h3>Bachelor's Degree — CGPA 3.45</h3>
+                  <p class="pol-sub">Swinburne University</p>
+                  <p>Completed a Bachelor of Information Systems majoring in Data Analytics at Swinburne University of Technology, achieving a <span class="hl">CGPA of 3.45</span>.</p>
+                  <p class="pol-note">Outside the Swinburne campus on graduation day.</p>
+                </div>
+              </div>
+            </article>
           </div>
 
-          <div class="achieve-card reveal">
-            <div class="achieve-photo-frame" data-photo-base="achievement-thumbnails/achievement-3">
-              <span class="photo-no">03</span>
-              <img alt="Final Year Project photo" />
-              <div class="achieve-photo-placeholder">
-                <span class="ph-icon">🖼</span>
-                <span class="ph-filename">achievement-3.png / .jpg / .jpeg</span>
-                <span class="ph-size">Photo coming soon</span>
-              </div>
-            </div>
-            <div class="achieve-date">JULY 2024</div>
-            <div class="achieve-title">Final Year Project: Sentiment Analysis — Highest Grade</div>
-            <div class="achieve-sub">Large-scale Social Media Study</div>
-            <p class="achieve-desc">
-              Conducted a large-scale sentiment analysis on social media reactions to Taylor Swift's Eras
-              Tour announcement in Singapore, delivering an analytical report on public emotions and trends.
-            </p>
-            <p class="achieve-caption">Presenting the sentiment analysis dashboard built in Tableau.</p>
-          </div>
+          <div class="cork-note" aria-hidden="true">wins so far ✦<br><small>more to pin soon</small></div>
+        </div>
+      </section>
 
-          <div class="achieve-card reveal">
-            <div class="achieve-photo-frame" data-photo-base="achievement-thumbnails/achievement-4">
-              <span class="photo-no">04</span>
-              <img alt="Swinburne University graduation photo" />
-              <div class="achieve-photo-placeholder">
-                <span class="ph-icon">🖼</span>
-                <span class="ph-filename">achievement-4.png / .jpg / .jpeg</span>
-                <span class="ph-size">Photo coming soon</span>
-              </div>
-            </div>
-            <div class="achieve-date">AUG 2022 – 2025</div>
-            <div class="achieve-title">Bachelor's Degree — CGPA 3.45</div>
-            <div class="achieve-sub">Swinburne University</div>
-            <p class="achieve-desc">
-              Completed a Bachelor of Information System majoring in Data Analytics at Swinburne University
-              of Technology, achieving a <span class="hl"> CGPA of 3.45</span>.
-            </p>
-            <p class="achieve-caption">Outside the Swinburne campus on graduation day.</p>
-          </div>
+      <!-- ============ 生活片段 LIFE MOMENTS —— 晾衣绳相片 ============ -->
+      <section class="section" id="moments">
 
+        <div class="sec-header reveal">
+          <div class="sec-title-group">
+            <p class="sec-eyebrow"><span class="slash">//</span> off the clock</p>
+            <h2 class="sec-title">Life Moments</h2>
+          </div>
+          <span class="sec-folio">// 07</span>
+        </div>
+
+        <p class="sec-lead reveal">Bits of life outside the spreadsheets. <span class="mono-hint">Tap a photo to read the story.</span></p>
+
+        <div class="moments reveal">
+          <div class="moments-line" aria-hidden="true"></div>
+          <div class="moments-strip" id="momentsStrip">
+            <!-- 由 js/sections.js 根据 moments/moments.js 中的 MOMENTS 列表生成 -->
+          </div>
+          <div class="moments-nav">
+            <button type="button" class="pp-btn" data-mdir="-1" aria-label="Scroll moments left">←</button>
+            <button type="button" class="pp-btn" data-mdir="1" aria-label="Scroll moments right">→</button>
+          </div>
+        </div>
+
+        <dialog class="moment-box" id="momentBox" aria-labelledby="momentBoxTitle">
+          <button type="button" class="mb-close" aria-label="Close">✕</button>
+          <div class="mb-photo"></div>
+          <div class="mb-body">
+            <span class="mb-meta"></span>
+            <h3 id="momentBoxTitle"></h3>
+            <p class="mb-note"></p>
+          </div>
+        </dialog>
+      </section>
+
+      <!-- ============ 数据墙 STATS WALL ============ -->
+      <section class="section" id="numbers">
+
+        <div class="sec-header reveal">
+          <div class="sec-title-group">
+            <p class="sec-eyebrow"><span class="slash">//</span> by the numbers</p>
+            <h2 class="sec-title">Stats Wall</h2>
+          </div>
+          <span class="sec-folio">// 08</span>
+        </div>
+
+        <div class="stats-wall reveal" id="statsWall">
+          <div class="sw-tile" style="--r:-1.5deg"><span class="sw-num" data-to="15" data-suffix="+">15+</span><span class="sw-label">automation initiatives delivered at AstraZeneca</span><span class="sw-stamp" style="--sr:-14deg">Verified</span></div>
+          <div class="sw-tile" style="--r:1deg"><span class="sw-num" data-to="40" data-suffix="+">40+</span><span class="sw-label">analytics &amp; automation projects consulted on</span><span class="sw-stamp" style="--sr:9deg">Approved</span></div>
+          <div class="sw-tile" style="--r:-0.5deg"><span class="sw-num" data-to="100" data-suffix="+">100+</span><span class="sw-label">participants supported in digital upskilling</span><span class="sw-stamp" style="--sr:-8deg">Certified</span></div>
+          <div class="sw-tile" style="--r:1.5deg"><span class="sw-num" data-to="200" data-from="10" data-prefix="10–">10–200</span><span class="sw-label">working hours saved per project, every year</span><span class="sw-stamp" style="--sr:12deg">Saved</span></div>
+          <div class="sw-tile" style="--r:1deg"><span class="sw-num" data-to="6" data-prefix="Top ">Top 6</span><span class="sw-label">finalist at the Data Spark Competition</span><span class="sw-stamp" style="--sr:-10deg">Finalist</span></div>
+          <div class="sw-tile" style="--r:-1deg"><span class="sw-num" data-to="3.45" data-decimals="2">3.45</span><span class="sw-label">CGPA, Bachelor of Information Systems</span><span class="sw-stamp" style="--sr:8deg">Graduated</span></div>
+          <div class="sw-tile" style="--r:0.5deg"><span class="sw-num" data-to="3">3</span><span class="sw-label">languages: English, 中文, Bahasa Melayu</span><span class="sw-stamp" style="--sr:-12deg">Spoken</span></div>
+          <div class="sw-tile" style="--r:-1.5deg"><span class="sw-num" data-to="2">2</span><span class="sw-label">dogs supervising: Kiki &amp; Mei Mei</span><span class="sw-stamp" style="--sr:10deg">Woof ✓</span></div>
         </div>
       </section>
 
@@ -2098,630 +903,13 @@ PLACEHOLDER_GALLERY_LOCATIONS
   </main>
 </div>
 
-<script>
-/* =========================================================
-   一、单页栏目滚动导航
-========================================================= */
-function goToSection(id, clickedBtn) {
-  showView('mainView');
-  const target = document.getElementById(id);
-  if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  setActiveNav(id, clickedBtn);
-}
-document.getElementById('navLogo').addEventListener('click', () => goToSection('home'));
-
-function showView(viewId) {
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
-  document.getElementById(viewId).classList.add('active');
-}
-
-function openGallery(clickedBtn) {
-  showView('galleryView');
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  setActiveNav('gallery-view', clickedBtn);
-  setTimeout(revealCheck, 50);
-}
-function closeGallery() {
-  showView('mainView');
-  window.scrollTo({ top: 0, behavior: 'instant' });
-  setActiveNav('home');
-}
-
-function setActiveNav(targetId, clickedBtn) {
-  document.querySelectorAll('#navLinks button').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('#mobileMenu button').forEach(b => b.classList.remove('active'));
-  document.querySelectorAll('#navLinks button').forEach(b => { if (b.getAttribute('data-target') === targetId) b.classList.add('active'); });
-  document.querySelectorAll('#mobileMenu button').forEach(b => {
-    const onclickAttr = b.getAttribute('onclick') || '';
-    if (onclickAttr.includes(`'${targetId}'`) || (targetId === 'gallery-view' && onclickAttr.includes('openGallery'))) b.classList.add('active');
-  });
-}
-
-function scrollToContact() {
-  goToSection('home');
-  requestAnimationFrame(() => { document.getElementById('contact').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-}
-
-/* —— 单页滚动时的导航高亮自动跟随（scroll-spy） —— */
-(function initScrollSpy() {
-  const spyIds = ['home', 'about', 'experience', 'education', 'skills', 'portfolio', 'achievements'];
-  const spyObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting && document.getElementById('mainView').classList.contains('active')) {
-        setActiveNav(entry.target.id);
-      }
-    });
-  }, { rootMargin: '-40% 0px -50% 0px', threshold: 0 });
-  spyIds.forEach(id => { const el = document.getElementById(id); if (el) spyObserver.observe(el); });
-})();
-
-/* =========================================================
-   二、移动端菜单开关
-========================================================= */
-function setMenu(open) {
-  const menu = document.getElementById('mobileMenu');
-  const ham  = document.getElementById('hamburger');
-  menu.classList.toggle('open', open);
-  menu.setAttribute('aria-hidden', String(!open));
-  ham.setAttribute('aria-expanded', String(open));
-  ham.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-  document.body.classList.toggle('menu-open', open);
-}
-function toggleMenu() { setMenu(!document.getElementById('mobileMenu').classList.contains('open')); }
-function closeMobileMenu() { setMenu(false); }
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMobileMenu(); });
-window.addEventListener('resize', () => { if (window.innerWidth > 960) closeMobileMenu(); });
-
-/* —— 滚动进度条 / 导航阴影 / 回到顶部 —— */
-(function initScrollUI() {
-  const nav = document.querySelector('nav');
-  const bar = document.getElementById('scrollProgress');
-  const toTop = document.getElementById('toTop');
-  let ticking = false;
-  function update() {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const y = window.scrollY;
-    bar.style.setProperty('--progress', max > 0 ? (y / max).toFixed(4) : 0);
-    nav.classList.toggle('is-scrolled', y > 8);
-    toTop.classList.toggle('show', y > window.innerHeight * 1.2);
-    ticking = false;
-  }
-  window.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-  update();
-})();
-
-/* —— 页脚 / 侧栏年份自动更新 —— */
-(function setYear() {
-  const y = new Date().getFullYear();
-  document.querySelectorAll('[data-year]').forEach(el => { el.textContent = y; });
-})();
-
-/* =========================================================
-   三、日 / 夜模式切换
-========================================================= */
-function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme);
-  try { localStorage.setItem('tzh-theme', theme); } catch (e) {}
-}
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
-  applyTheme(current === 'dark' ? 'light' : 'dark');
-}
-(function initTheme() {
-  let saved = null;
-  try { saved = localStorage.getItem('tzh-theme'); } catch (e) {}
-  if (saved === 'dark' || saved === 'light') { applyTheme(saved); }
-  else {
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(prefersDark ? 'dark' : 'light');
-  }
-})();
-
-/* =========================================================
-   四、自定义光标（含悬停文字提示）
-========================================================= */
-const cursorState = { hasFinePointer: false };
-(function initCustomCursor() {
-  cursorState.hasFinePointer = !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
-  if (!cursorState.hasFinePointer) return;
-
-  document.documentElement.classList.add('has-custom-cursor');
-  const cursorEl = document.getElementById('custom-cursor');
-  const ring = cursorEl.querySelector('.cursor-ring');
-  const dot  = cursorEl.querySelector('.cursor-dot');
-  const label = document.getElementById('cursorLabel');
-
-  window.addEventListener('mousemove', (e) => {
-    ring.style.left = e.clientX + 'px';
-    ring.style.top  = e.clientY + 'px';
-    dot.style.left  = e.clientX + 'px';
-    dot.style.top   = e.clientY + 'px';
-    label.style.left = e.clientX + 'px';
-    label.style.top  = e.clientY + 'px';
-  });
-
-  const hoverSelector = 'a, button, .tool-tag, .trait-tag, .contact-row, .collage-photo, .hire-envelope';
-  document.addEventListener('mouseover', (e) => { if (e.target.closest(hoverSelector)) cursorEl.classList.add('is-hover'); });
-  document.addEventListener('mouseout', (e) => { if (e.target.closest(hoverSelector)) cursorEl.classList.remove('is-hover'); });
-
-})();
-
-/* =========================================================
-   五、打字机特效 —— "Hello World, I'm ..." 循环展示
-========================================================= */
-(function initTypewriter() {
-  const phrases = ["Teoh Zi Heng.", "a Data Analyst.", "an Automation Builder.", "a Curious Mind."];
-  const el = document.getElementById('typewriterText');
-  let phraseIndex = 0, charIndex = 0, deleting = false;
-
-  function tick() {
-    const current = phrases[phraseIndex];
-    if (!deleting) {
-      charIndex++;
-      el.textContent = current.slice(0, charIndex);
-      if (charIndex === current.length) {
-        deleting = true;
-        setTimeout(tick, 1400); // 打完一句后停留一会儿
-        return;
-      }
-      setTimeout(tick, 75);
-    } else {
-      charIndex--;
-      el.textContent = current.slice(0, charIndex);
-      if (charIndex === 0) {
-        deleting = false;
-        phraseIndex = (phraseIndex + 1) % phrases.length;
-        setTimeout(tick, 400);
-        return;
-      }
-      setTimeout(tick, 40);
-    }
-  }
-  tick();
-})();
-
-/* =========================================================
-   六、头像 / 成就 / Gallery 照片「优先级探测」
-========================================================= */
-function detectImageByBase(imgEl, placeholderEl, base) {
-  const formats = [`${base}.png`, `${base}.jpg`, `${base}.jpeg`];
-  let tried = 0;
-  function tryNext() {
-    if (tried >= formats.length) return;
-    imgEl.onload = function() { placeholderEl.style.display = 'none'; imgEl.style.display = 'block'; };
-    imgEl.onerror = function() { tried++; tryNext(); };
-    imgEl.src = formats[tried++];
-  }
-  tryNext();
-}
-detectImageByBase(document.getElementById('avatar-img'), document.getElementById('avatar-placeholder'), 'avatar');
-(function detectAllFramedPhotos() {
-  document.querySelectorAll('.achieve-photo-frame, .collage-photo-frame').forEach(frame => {
-    const base = frame.getAttribute('data-photo-base');
-    if (!base) return;
-    const img = frame.querySelector('img');
-    const placeholder = frame.querySelector('.achieve-photo-placeholder, .collage-photo-placeholder');
-    detectImageByBase(img, placeholder, base);
-  });
-})();
-
-/* =========================================================
-   七、滚动渐入动效
-========================================================= */
-const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('is-visible'); revealObserver.unobserve(entry.target); } });
-}, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-function revealCheck() { document.querySelectorAll('.reveal').forEach(el => { if (!el.classList.contains('is-visible')) revealObserver.observe(el); }); }
-revealCheck();
-
-/* =========================================================
-   八、技能条 / 语言条 动画
-========================================================= */
-(function animateBars() {
-  document.querySelectorAll('.skill-bar-fill, .lang-bar-fill').forEach(bar => { bar._targetWidth = bar.style.width; bar.style.width = '0%'; });
-  const barObs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.querySelectorAll('.skill-bar-fill, .lang-bar-fill').forEach(bar => { setTimeout(() => { bar.style.width = bar._targetWidth; }, 100); });
-        barObs.unobserve(entry.target);
-      }
-    });
-  }, { threshold: 0.2 });
-  document.querySelectorAll('.skill-group, .lang-block').forEach(g => barObs.observe(g));
-})();
-
-/* =========================================================
-   九、数字滚动计数动画（统计数据区）
-========================================================= */
-(function initCountUp() {
-  function animateCount(el) {
-    const target = parseFloat(el.getAttribute('data-count-target'));
-    const suffix = el.getAttribute('data-count-suffix') || '';
-    const isDecimal = el.getAttribute('data-count-decimal') === 'true';
-    const duration = 1400;
-    const startTime = performance.now();
-    function frame(now) {
-      const progress = Math.min((now - startTime) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
-      const value = target * eased;
-      el.textContent = isDecimal ? value.toFixed(2) : Math.round(value) + suffix;
-      if (progress < 1) requestAnimationFrame(frame);
-      else el.textContent = isDecimal ? target.toFixed(2) : Math.round(target) + suffix;
-    }
-    requestAnimationFrame(frame);
-  }
-  const countObs = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) { animateCount(entry.target); countObs.unobserve(entry.target); }
-    });
-  }, { threshold: 0.4 });
-  document.querySelectorAll('.stat-num').forEach(el => countObs.observe(el));
-})();
-
-/* =========================================================
-   十、物理挂绳工牌（Verlet 绳索模拟）
-   - 两条织带从顶部两个锚点垂下，汇合于金属扣（CLIP）
-   - 工牌用 CLIP → BOTTOM 两点组成的刚体表示，自然摆动 / 旋转
-   - 拖拽：抓住卡片任意位置，松手后保留速度（可以甩）
-   - 轻点：翻转卡片；拖进信封：发送邮件
-========================================================= */
-const EMAIL = 'teohziheng2002@gmail.com';
-
-function showToast(msg, ms = 2600) {
-  let t = document.getElementById('toast');
-  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
-  t.textContent = msg;
-  t.classList.add('show');
-  clearTimeout(t._timer);
-  t._timer = setTimeout(() => t.classList.remove('show'), ms);
-}
-
-function openEmail() {
-  try { navigator.clipboard && navigator.clipboard.writeText(EMAIL).catch(() => {}); } catch (e) {}
-  showToast('Opening your mail app… (' + EMAIL + ' copied)');
-  setTimeout(() => {
-    window.location.href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent("Let's Work Together");
-  }, 250);
-}
-
-(function buildBarcode() {
-  const svg = document.getElementById('badgeBarcode');
-  if (!svg) return;
-  const seed = 'TZH0225DATAANALYST';
-  let x = 0, bars = '';
-  for (let i = 0; i < 46; i++) {
-    const c = seed.charCodeAt(i % seed.length) * (i + 7);
-    const w = 1 + (c % 3);
-    if (i % 2 === 0) bars += `<rect x="${x}" y="0" width="${w}" height="24" fill="currentColor"/>`;
-    x += w + (c % 2);
-  }
-  svg.setAttribute('viewBox', `0 0 ${x} 24`);
-  svg.innerHTML = bars;
-})();
-
-(function initLanyard() {
-  const stage    = document.getElementById('lanyardStage');
-  const badge    = document.getElementById('badge');
-  const envelope = document.getElementById('hireEnvelope');
-  if (!stage || !badge) return;
-
-  const straps = {};
-  stage.querySelectorAll('.strap').forEach(g => { straps[g.dataset.side] = g.querySelectorAll('path'); });
-  const cursorEl = document.getElementById('custom-cursor');
-  const cursorLabel = document.getElementById('cursorLabel');
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-
-  const STEP = 1 / 120;             // 固定步长
-  const GRAVITY = 2400 * STEP * STEP;
-  const DAMPING = 0.992;
-  const ITER = 14;
-  const SEGS = 10;
-
-  let P = [];                        // 粒子 {x, y, px, py, w}
-  let C = [];                        // 约束 {a, b, len, rope}
-  let ropeL = [], ropeR = [];
-  let CLIP = -1, BOTTOM = -1;
-  let cardW = 220, cardH = 400, ropeLen = 160, anchorMid = { x: 0, y: 0 };
-
-  let drag = null;                   // {id, t, offX, tx, ty, sx, sy, time, moved}
-  let sending = false;
-  let visible = true;
-  let tilt = 0, lastCx = 0;
-  let acc = 0, lastT = performance.now(), simTime = 0;
-
-  function addP(x, y, w) { P.push({ x, y, px: x, py: y, w }); return P.length - 1; }
-
-  function build(dropIn) {
-    const W = stage.clientWidth, H = stage.clientHeight;
-    cardW = badge.offsetWidth;
-    cardH = badge.offsetHeight;
-    const ax = parseFloat(getComputedStyle(stage).getPropertyValue('--anchor-x')) || 0.5;
-    const cx = W * ax;
-    const spread = Math.min(34, cardW * 0.16);
-    const drop = Math.max(110, Math.min(H - cardH - 18, 280));
-    P = []; C = [];
-
-    const makeRope = (axX) => {
-      const ids = [];
-      for (let i = 0; i < SEGS; i++) {
-        const t = i / SEGS;
-        ids.push(addP(axX + (cx - axX) * t, drop * t, i === 0 ? 0 : 1));
-      }
-      return ids;
-    };
-    ropeL = makeRope(cx - spread);
-    ropeR = makeRope(cx + spread);
-    CLIP = addP(cx, drop, 0.35);
-    BOTTOM = addP(cx, drop + cardH, 0.35);
-    ropeL.push(CLIP); ropeR.push(CLIP);
-    ropeLen = Math.hypot(spread, drop);
-    anchorMid = { x: cx, y: 0 };
-    const seg = ropeLen / SEGS;
-    [ropeL, ropeR].forEach(r => { for (let i = 0; i < r.length - 1; i++) C.push({ a: r[i], b: r[i + 1], len: seg, rope: true }); });
-    C.push({ a: CLIP, b: BOTTOM, len: cardH, rope: false });
-
-    if (dropIn) {                     // 从上方掉落入场
-      const lift = drop + cardH + 80;
-      P.forEach(p => { if (p.w) { p.y -= lift; p.py = p.y - 4; p.x += (Math.random() - 0.5) * 6; p.px = p.x; } });
-      P[BOTTOM].x += 30; P[BOTTOM].px = P[BOTTOM].x;
-    }
-  }
-
-  function step() {
-    const dragging = !!drag;
-    // 积分
-    for (const p of P) {
-      if (!p.w) continue;
-      let vx = (p.x - p.px) * DAMPING, vy = (p.y - p.py) * DAMPING;
-      const sp = Math.hypot(vx, vy);
-      if (sp > 40) { vx *= 40 / sp; vy *= 40 / sp; }
-      p.px = p.x; p.py = p.y;
-      p.x += vx; p.y += vy + GRAVITY;
-    }
-    // 微风（静止时轻微晃动）
-    if (!dragging && !reduceMotion && !sending) {
-      const b = P[BOTTOM];
-      b.x += (Math.sin(simTime * 0.9) * 0.6 + Math.sin(simTime * 2.1) * 0.25) * 0.012;
-    }
-    const clipW = P[CLIP].w;
-    if (dragging) P[CLIP].w = 0;
-    for (let k = 0; k < ITER; k++) {
-      for (const c of C) {
-        const a = P[c.a], b = P[c.b];
-        const dx = b.x - a.x, dy = b.y - a.y;
-        const d = Math.hypot(dx, dy) || 0.0001;
-        if (c.rope && d <= c.len) continue;       // 绳子只抗拉伸，可松弛
-        const wsum = a.w + b.w;
-        if (!wsum) continue;
-        const diff = (d - c.len) / d / wsum;
-        a.x += dx * diff * a.w; a.y += dy * diff * a.w;
-        b.x -= dx * diff * b.w; b.y -= dy * diff * b.w;
-      }
-    }
-    P[CLIP].w = clipW;
-    if (dragging) {
-      // 把抓取点刚性平移到指针位置
-      const a = P[CLIP], b = P[BOTTOM];
-      const gx = a.x + (b.x - a.x) * drag.t, gy = a.y + (b.y - a.y) * drag.t;
-      const dx = drag.tx - gx, dy = drag.ty - gy;
-      a.x += dx; a.y += dy; b.x += dx; b.y += dy;
-    }
-    simTime += STEP;
-  }
-
-  function pathFrom(ids) {
-    const pts = ids.map(i => P[i]);
-    let d = `M${pts[0].x.toFixed(1)},${pts[0].y.toFixed(1)}`;
-    for (let i = 1; i < pts.length - 1; i++) {
-      const mx = (pts[i].x + pts[i + 1].x) / 2, my = (pts[i].y + pts[i + 1].y) / 2;
-      d += ` Q${pts[i].x.toFixed(1)},${pts[i].y.toFixed(1)} ${mx.toFixed(1)},${my.toFixed(1)}`;
-    }
-    const l = pts[pts.length - 1];
-    return d + ` L${l.x.toFixed(1)},${l.y.toFixed(1)}`;
-  }
-
-  function render() {
-    // 左带自上而下、右带自下而上，让两边文字都正向可读
-    const dL = pathFrom(ropeL), dR = pathFrom(ropeR.slice().reverse());
-    straps.L.forEach(p => p.setAttribute('d', dL));
-    straps.R.forEach(p => p.setAttribute('d', dR));
-
-    const a = P[CLIP], b = P[BOTTOM];
-    const ang = Math.atan2(b.x - a.x, b.y - a.y);   // 0 = 垂直向下
-    const cx = (a.x + b.x) / 2;
-    const vx = cx - lastCx; lastCx = cx;
-    tilt += (Math.max(-28, Math.min(28, vx * 3.2)) - tilt) * 0.12;
-    const deg = -ang * 180 / Math.PI;
-    badge.style.transform =
-      `translate3d(${(a.x - cardW / 2).toFixed(2)}px, ${a.y.toFixed(2)}px, 0) rotate(${deg.toFixed(2)}deg) perspective(900px) rotateY(${tilt.toFixed(2)}deg)`;
-    badge.style.setProperty('--sheen', (50 + deg * 2.2 + tilt * 1.6).toFixed(1) + '%');
-  }
-
-  function loop(now) {
-    if (!visible) { lastT = now; requestAnimationFrame(loop); return; }
-    acc += Math.min(0.05, (now - lastT) / 1000);
-    lastT = now;
-    if (!sending) {
-      while (acc >= STEP) { step(); acc -= STEP; }
-    } else acc = 0;
-    render();
-    requestAnimationFrame(loop);
-  }
-
-  // —— 坐标换算 ——
-  function toStage(clientX, clientY) {
-    const r = stage.getBoundingClientRect();
-    return { x: clientX - r.left, y: clientY - r.top };
-  }
-  // 拉得太远时增加阻力（弹性织带手感）
-  function softClamp(x, y) {
-    const dx = x - anchorMid.x, dy = y - anchorMid.y;
-    const d = Math.hypot(dx, dy);
-    const max = ropeLen * 2.3 + cardH * 0.6;
-    if (d <= max) return { x, y };
-    const nd = max + (d - max) * 0.35;
-    return { x: anchorMid.x + dx / d * nd, y: anchorMid.y + dy / d * nd };
-  }
-
-  function overEnvelope() {
-    if (!envelope) return false;
-    const r = envelope.getBoundingClientRect();
-    const br = badge.querySelector('.badge-inner').getBoundingClientRect();
-    const cx = br.left + br.width / 2, cy = br.top + br.height * 0.55;
-    const pad = 30;
-    return cx > r.left - pad && cx < r.right + pad && cy > r.top - pad && cy < r.bottom + pad;
-  }
-
-  function setCursor(text) {
-    if (!cursorLabel) return;
-    if (text) { cursorLabel.textContent = text; cursorLabel.classList.add('show'); }
-    else cursorLabel.classList.remove('show');
-  }
-
-  badge.addEventListener('pointerdown', (e) => {
-    if (sending || e.button > 0) return;
-    if (e.target.closest('a, button')) return;          // 背面的链接正常点击
-    const s = toStage(e.clientX, e.clientY);
-    const a = P[CLIP], b = P[BOTTOM];
-    // 抓取点在卡片轴线上的比例 t
-    const ax = b.x - a.x, ay = b.y - a.y;
-    const t = Math.max(0.05, Math.min(1, ((s.x - a.x) * ax + (s.y - a.y) * ay) / (ax * ax + ay * ay)));
-    drag = { id: e.pointerId, t, tx: s.x, ty: s.y, sx: e.clientX, sy: e.clientY, time: performance.now(), moved: false };
-    badge.classList.add('is-dragging');
-    cursorEl && cursorEl.classList.add('is-grabbing');
-    setCursor('DRAG');
-    try { badge.setPointerCapture(e.pointerId); } catch (err) {}
-    e.preventDefault();
-  });
-
-  badge.addEventListener('pointermove', (e) => {
-    if (!drag) {
-      // 鼠标掠过时轻推一下
-      if (e.pointerType === 'mouse' && !sending && P[BOTTOM]) P[BOTTOM].px -= (e.movementX || 0) * 0.06;
-      return;
-    }
-    if (e.pointerId !== drag.id) return;
-    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) drag.moved = true;
-    const raw = toStage(e.clientX, e.clientY);
-    const s = softClamp(raw.x, raw.y);
-    drag.tx = s.x; drag.ty = s.y;
-    const over = drag.moved && overEnvelope();
-    envelope && envelope.classList.toggle('drop-ready', over);
-    setCursor(over ? 'DROP' : 'DRAG');
-  });
-
-  function endDrag(e) {
-    if (!drag || (e && e.pointerId !== drag.id)) return;
-    const wasTap = !drag.moved && performance.now() - drag.time < 400;
-    const dropped = drag.moved && overEnvelope();
-    drag = null;
-    badge.classList.remove('is-dragging');
-    cursorEl && cursorEl.classList.remove('is-grabbing');
-    setCursor(badge.matches(':hover') && !coarse ? 'DRAG' : null);
-    envelope && envelope.classList.remove('drop-ready');
-    if (wasTap) { flip(); return; }
-    if (dropped) sendToEnvelope();
-  }
-  badge.addEventListener('pointerup', endDrag);
-  badge.addEventListener('pointercancel', endDrag);
-  badge.addEventListener('lostpointercapture', endDrag);
-
-  function flip() {
-    badge.classList.toggle('is-flipped');
-    if (P[BOTTOM]) P[BOTTOM].px -= 2.2;               // 翻转时带一点摆动
-  }
-  badge.addEventListener('keydown', (e) => {
-    if (e.target !== badge) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); flip(); }
-  });
-
-  // —— 放入信封 ——
-  function sendToEnvelope() {
-    sending = true;
-    envelope.classList.add('is-open');
-    const er = envelope.querySelector('.envelope-body').getBoundingClientRect();
-    const target = toStage(er.left + er.width / 2, er.top + er.height * 0.35);
-    const a = P[CLIP], b = P[BOTTOM];
-    const from = { ax: a.x, ay: a.y, bx: b.x, by: b.y };
-    const t0 = performance.now(), dur = 520;
-    const svg = document.getElementById('lanyardSvg');
-
-    (function anim(now) {
-      const k = Math.min(1, (now - t0) / dur);
-      const e = k * k * (3 - 2 * k);
-      // 卡片顶部移向信封口并摆正，同时缩小（以顶部为原点）、淡出
-      a.x = a.px = from.ax + (target.x - from.ax) * e;
-      a.y = a.py = from.ay + (target.y - from.ay) * e;
-      b.x = b.px = from.bx + (target.x - from.bx) * e;
-      b.y = b.py = from.by + (target.y + cardH - from.by) * e;
-      badge.style.opacity = String(1 - e);
-      badge.style.scale = String(1 - 0.7 * e);
-      svg.style.opacity = String(1 - e);
-      if (k < 1) requestAnimationFrame(anim);
-      else {
-        envelope.classList.remove('is-open');
-        envelope.classList.add('is-sealed');
-        const st = document.getElementById('stampText');
-        if (st) st.innerHTML = 'SENT<br>✓';
-        setTimeout(openEmail, 380);
-        setTimeout(respawn, 1700);
-      }
-    })(t0);
-  }
-
-  function respawn() {
-    badge.style.scale = '';
-    badge.classList.remove('is-flipped');
-    build(true);
-    badge.style.opacity = '';
-    document.getElementById('lanyardSvg').style.opacity = '';
-    sending = false;
-    setTimeout(() => {
-      envelope.classList.remove('is-sealed');
-      const st = document.getElementById('stampText');
-      if (st) st.innerHTML = 'HIRE<br>ME';
-    }, 1200);
-  }
-
-  if (envelope) {
-    envelope.addEventListener('click', () => { if (!sending) openEmail(); });
-    envelope.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEmail(); } });
-  }
-
-  // —— 光标提示 ——
-  if (cursorLabel) {
-    badge.addEventListener('mouseenter', () => { if (!drag) setCursor('DRAG · CLICK'); });
-    badge.addEventListener('mouseleave', () => { if (!drag) setCursor(null); });
-    if (envelope) {
-      envelope.addEventListener('mouseenter', () => { if (!drag) setCursor('EMAIL'); });
-      envelope.addEventListener('mouseleave', () => { if (!drag) setCursor(null); });
-    }
-  }
-
-  // —— 初始化 / 自适应 ——
-  const avatar = document.getElementById('avatar-img');
-  function start() {
-    build(!reduceMotion);
-    render();
-    badge.classList.add('is-ready');
-    requestAnimationFrame(t => { lastT = t; requestAnimationFrame(loop); });
-  }
-  let lastW = 0;
-  new ResizeObserver(() => {
-    const w = stage.clientWidth;
-    if (!P.length || Math.abs(w - lastW) < 2) { lastW = w; return; }
-    lastW = w;
-    if (!sending) { build(false); render(); }
-  }).observe(stage);
-  new IntersectionObserver(es => { es.forEach(en => { visible = en.isIntersecting; }); }, { rootMargin: '200px' }).observe(stage);
-
-  // 等字体加载后再测量卡片尺寸
-  const ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-  Promise.race([ready, new Promise(r => setTimeout(r, 1200))]).then(() => { lastW = stage.clientWidth; start(); });
-  if (avatar) avatar.addEventListener('load', () => { if (P.length && !sending && Math.abs(badge.offsetHeight - cardH) > 2) build(false); });
-})();
-</script>
+<script src="js/sound.js"></script>
+<script src="js/seasons.js"></script>
+<script src="js/site.js"></script>
+<script src="js/projects-data.js"></script>
+<script src="moments/moments.js"></script>
+<script src="js/sections.js"></script>
+<script src="js/pets.js"></script>
 
 </body>
 </html>

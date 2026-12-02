@@ -1,0 +1,189 @@
+/* =========================================================
+   季节 & 节日：粒子画布 / 节日横幅 / 导航季节面板 / 挂绳季节皮肤
+========================================================= */
+.season-canvas {
+  position: fixed; inset: 0; z-index: 60;
+  pointer-events: none;
+  opacity: 0; transition: opacity 0.8s var(--ease);
+}
+.season-canvas.on { opacity: 1; }
+
+/* —— 节日横幅（位于导航栏下方，随页面滚动） —— */
+.season-banner {
+  display: none;
+  position: relative; z-index: 7;
+  margin-top: var(--nav-h);
+  color: #F7F3EA;
+  --sb-bg: #8E2622; --sb-accent: #F6D27A;
+  background:
+    repeating-linear-gradient(-45deg, rgba(255,255,255,0.05) 0 10px, transparent 10px 20px),
+    var(--sb-bg);
+  border-bottom: 1px solid rgba(0,0,0,0.25);
+}
+.season-banner.show { display: block; animation: sbIn 0.6s var(--ease); }
+@keyframes sbIn { from { transform: translateY(-100%); opacity: 0; } to { transform: none; opacity: 1; } }
+body.has-season-banner .page-wrap { padding-top: 0; }
+body.has-season-banner .side-rail { top: var(--nav-h); }
+
+.season-banner[data-edition="christmas"] { --sb-bg: #7E2420; --sb-accent: #F6D27A; }
+.season-banner[data-edition="cny"]       { --sb-bg: #A8231C; --sb-accent: #F6D27A; color: #FBE7B5; }
+.season-banner[data-edition="raya"]      { --sb-bg: #1F5A39; --sb-accent: #F2CF73; }
+.season-banner[data-edition="midautumn"] { --sb-bg: #222B52; --sb-accent: #F2C75C; }
+.season-banner[data-edition="deepavali"] { --sb-bg: #7C2150; --sb-accent: #F7B84A; background: repeating-linear-gradient(-45deg, rgba(255,255,255,0.05) 0 10px, transparent 10px 20px), linear-gradient(90deg, #7C2150, #B5452C); }
+
+.sb-inner {
+  max-width: 1180px; margin: 0 auto;
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px var(--gutter);
+  min-height: 46px;
+}
+.sb-icon { width: 22px; height: 22px; flex-shrink: 0; color: var(--sb-accent); }
+.sb-icon svg { width: 100%; height: 100%; display: block; }
+.sb-copy { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.sb-title { font-family: var(--font-serif); font-style: italic; font-weight: 700; font-size: 15px; color: var(--sb-accent); white-space: nowrap; }
+.sb-text { opacity: 0.92; }
+.sb-close {
+  flex-shrink: 0;
+  font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 0.6px;
+  color: inherit; background: rgba(0,0,0,0.18); border: 1px solid rgba(255,255,255,0.35);
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+  transition: background 0.25s var(--ease), color 0.25s var(--ease);
+}
+.sb-close:hover { background: var(--sb-accent); color: #1A191E; }
+
+/* 横幅下方的挂饰 */
+.sb-hangers { position: absolute; left: 0; right: 0; top: 100%; height: 0; pointer-events: none; }
+.sb-hang {
+  position: absolute; top: 0; width: 24px; transform-origin: 50% 0;
+  animation: sbSwing 3.2s ease-in-out infinite; animation-delay: var(--d);
+}
+.sb-hang::before { content: ''; display: block; width: 1px; height: var(--len); margin: 0 auto; background: currentColor; opacity: 0.6; }
+.sb-hang svg { width: 24px; height: 24px; display: block; filter: drop-shadow(0 3px 4px rgba(0,0,0,0.25)); }
+@keyframes sbSwing { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+.sb-lights { position: absolute; left: 0; top: -4px; width: 100%; height: 18px; }
+.sb-bulbs i {
+  position: absolute; top: 4px; width: 7px; height: 11px; border-radius: 50% 50% 45% 45%;
+  background: var(--c); transform: translateX(-50%);
+  box-shadow: 0 0 10px 2px color-mix(in srgb, var(--c) 70%, transparent);
+  animation: bulb 1.8s ease-in-out infinite; animation-delay: var(--d);
+}
+.sb-bulbs i:nth-child(odd) { top: 11px; }
+.sb-bulbs i::before { content: ''; position: absolute; left: 1.5px; top: -3px; width: 4px; height: 4px; background: #3a4a3a; border-radius: 1px; }
+@keyframes bulb { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; box-shadow: none; } }
+
+/* —— 导航栏季节按钮 + 面板 —— */
+.season-toggle {
+  width: 36px; height: 36px; flex-shrink: 0;
+  border: 1px solid var(--line); background: none; cursor: pointer;
+  display: grid; place-items: center; padding: 8px;
+  color: var(--tint, var(--btn-color));
+  transition: background 0.25s var(--ease), transform 0.3s var(--ease);
+}
+.season-toggle svg { width: 18px; height: 18px; display: block; }
+.season-toggle:hover { background: var(--bg-sub); }
+.season-toggle[aria-expanded="true"] { background: var(--bg-sub); transform: rotate(-12deg); }
+@media (max-width: 700px) { .season-toggle { width: 40px; height: 40px; } }
+
+.season-panel {
+  position: absolute; top: calc(100% + 8px); right: var(--gutter);
+  width: 320px; max-width: calc(100vw - 24px);
+  background: var(--surface); color: var(--text-main);
+  border: 1px solid var(--line);
+  box-shadow: 0 22px 50px rgba(0,0,0,0.22);
+  padding: 16px 16px 14px;
+  opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: top right;
+  transition: opacity 0.25s var(--ease), transform 0.3s var(--ease), visibility 0s linear 0.3s;
+  z-index: 120;
+}
+.season-panel::before {                 /* 胶带装饰 */
+  content: ''; position: absolute; top: -9px; right: 34px; width: 64px; height: 18px;
+  background: color-mix(in srgb, var(--btn-color) 55%, transparent);
+  transform: rotate(4deg); opacity: 0.8;
+}
+.season-panel.open { opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s var(--ease), transform 0.3s var(--ease), visibility 0s; }
+.sp-label { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; letter-spacing: 1.2px; color: var(--text-mute); margin-bottom: 10px; }
+.sp-label .slash { color: var(--btn-color); }
+.sp-sub { font-family: var(--font-mono); font-size: 9.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-mute); margin: 12px 0 6px; }
+.sp-auto {
+  width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+  font-family: var(--font-sans); font-size: 12.5px; color: var(--text-sub);
+  background: var(--bg-main); border: 1px solid var(--line); padding: 10px 12px; cursor: pointer;
+  transition: border-color 0.25s var(--ease);
+}
+.sp-auto b { color: var(--text-main); }
+.sp-auto-dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--text-mute); flex-shrink: 0; }
+.sp-auto.active { border-color: var(--btn-color); }
+.sp-auto.active .sp-auto-dot { border-color: var(--btn-color); background: var(--btn-color); box-shadow: inset 0 0 0 2px var(--bg-main); }
+.sp-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-sans); font-size: 12px; font-weight: 500; color: var(--text-sub);
+  background: none; border: 1px solid var(--line); border-radius: 999px; padding: 5px 11px 5px 7px; cursor: pointer;
+  transition: border-color 0.2s var(--ease), color 0.2s var(--ease), background 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.sp-chip:hover { border-color: var(--tint); color: var(--text-main); transform: translateY(-1px); }
+.sp-chip.active { border-color: var(--tint); background: color-mix(in srgb, var(--tint) 14%, transparent); color: var(--text-main); }
+.sp-ic { width: 16px; height: 16px; color: var(--tint); display: block; }
+.sp-ic svg { width: 100%; height: 100%; display: block; }
+.sp-switches { display: flex; flex-direction: column; gap: 4px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.sp-switch {
+  display: flex; align-items: center; gap: 10px; background: none; border: none; cursor: pointer;
+  font-family: var(--font-sans); font-size: 12.5px; color: var(--text-sub); padding: 5px 0; text-align: left;
+}
+.sp-knob { width: 32px; height: 18px; border-radius: 999px; background: var(--bg-sub); position: relative; flex-shrink: 0; transition: background 0.25s var(--ease); }
+.sp-knob::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.25s var(--ease); }
+.sp-switch.on .sp-knob { background: var(--btn-color); }
+.sp-switch.on .sp-knob::after { transform: translateX(14px); }
+.sp-switch.on { color: var(--text-main); }
+
+/* —— 挂绳季节皮肤 —— */
+.strap-edge   { stroke: color-mix(in srgb, var(--strap-color, var(--btn-color)) 62%, #000); }
+.strap-base,
+.strap-top    { stroke: var(--strap-color, var(--btn-color)); }
+.strap-stitch { stroke: color-mix(in srgb, var(--strap-ink, var(--bg-main)) 65%, transparent); }
+.strap-text   { fill: var(--strap-ink, var(--bg-main)); }
+
+/* 工牌上的季节贴纸 */
+.badge-sticker {
+  position: absolute; top: 8px; right: 8px; z-index: 2;
+  width: 40px; height: 40px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: #FFFDF7; color: var(--tint, var(--btn-color));
+  box-shadow: 0 2px 6px rgba(0,0,0,0.25), inset 0 0 0 2px #FFFDF7, inset 0 0 0 3px color-mix(in srgb, var(--tint, #000) 35%, transparent);
+  transform: rotate(12deg) scale(0);
+  transition: transform 0.5s cubic-bezier(.3,1.6,.5,1);
+  pointer-events: none;
+}
+.badge-sticker.show { transform: rotate(12deg) scale(1); }
+.badge-sticker svg { width: 24px; height: 24px; display: block; }
+
+/* —— 通用纸质装饰（后续章节会使用） —— */
+.tape {
+  position: absolute; width: 84px; height: 22px;
+  background: color-mix(in srgb, var(--btn-color) 45%, transparent);
+  opacity: 0.85; mix-blend-mode: multiply;
+  clip-path: polygon(3% 0, 97% 4%, 100% 50%, 96% 100%, 2% 96%, 0 50%);
+}
+html[data-theme="dark"] .tape { mix-blend-mode: normal; opacity: 0.55; }
+.paper {
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255,255,255,0.35), transparent 60%),
+    var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.5) inset, 0 14px 30px rgba(0,0,0,0.1);
+}
+
+@media (max-width: 700px) {
+  .sb-inner { padding: 8px 16px; gap: 10px; }
+  .sb-copy { font-size: 11.5px; }
+  .sb-title { font-size: 13.5px; }
+  .sb-text { display: none; }
+  .sb-close { padding: 6px 10px; font-size: 0; }
+  .sb-close span { font-size: 14px; }
+  .season-panel { right: 12px; }
+  .sb-hang:nth-child(2), .sb-hang:nth-child(3) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb-hang, .sb-bulbs i { animation: none; }
+}
