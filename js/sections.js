@@ -605,14 +605,53 @@
     const placeholder = (m) =>
       '<span class="moment-ph"><b>✦</b>' + (m.photo ? esc(m.photo.split('/').pop()) + '<br>photo coming soon' : 'saved for later') + '</span>';
 
+    // 照片扩展名不必写对：先试 moments.js 里写的路径，再依次试其它常见图片格式（含大写，Vercel 区分大小写）
+    const PHOTO_EXTS = ['jpg', 'jpeg', 'png', 'webp', 'avif', 'gif', 'JPG', 'JPEG', 'PNG', 'WEBP', 'AVIF', 'GIF'];
+    const photoCache = new Map(); // photo 路径 → 找到的 src（null = 找不到）
+    const photoWaiting = new Map(); // photo 路径 → 等待结果的回调
+
+    function findPhoto(photo, cb) {
+      if (photoCache.has(photo)) { cb(photoCache.get(photo)); return; }
+      if (photoWaiting.has(photo)) { photoWaiting.get(photo).push(cb); return; }
+      photoWaiting.set(photo, [cb]);
+
+      const m = photo.match(/^(.*?)(?:\.([a-z0-9]+))?$/i);
+      const base = m[1];
+      const candidates = [];
+      if (m[2]) candidates.push(photo);
+      PHOTO_EXTS.forEach((e) => { const p = base + '.' + e; if (!candidates.includes(p)) candidates.push(p); });
+
+      let i = 0;
+      const done = (src) => {
+        photoCache.set(photo, src);
+        photoWaiting.get(photo).forEach((f) => f(src));
+        photoWaiting.delete(photo);
+      };
+      const next = () => {
+        if (i >= candidates.length) { done(null); return; }
+        const src = candidates[i++];
+        const probe = new Image();
+        probe.onload = () => done(src);
+        probe.onerror = next;
+        probe.src = src;
+      };
+      next();
+    }
+
     function fillPhoto(container, m) {
       container.innerHTML = placeholder(m);
       if (!m.photo) return;
-      const img = new Image();
-      img.alt = m.title || '';
-      img.decoding = 'async';
-      img.onload = () => { container.innerHTML = ''; container.appendChild(img); };
-      img.src = m.photo;
+      const token = {};
+      container._photoToken = token;
+      findPhoto(m.photo, (src) => {
+        if (!src || container._photoToken !== token) return;
+        const img = new Image();
+        img.alt = m.title || '';
+        img.decoding = 'async';
+        img.src = src;
+        container.innerHTML = '';
+        container.appendChild(img);
+      });
     }
 
     list.forEach((m, i) => {
