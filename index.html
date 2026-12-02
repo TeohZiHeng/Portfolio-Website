@@ -23,6 +23,9 @@
 /* 防止主题闪烁：在渲染前应用已保存的主题 */
 (function(){try{var t=localStorage.getItem('tzh-theme');if(t!=='dark'&&t!=='light'){t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){}})();
 </script>
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+</script>
 </head>
 
 <body>
