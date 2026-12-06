@@ -24,10 +24,7 @@
     --line: #2c2a26; --gold: #d48a1b; --gold-soft: rgba(212, 138, 27, .14);
     --serif: "Shippori Mincho", serif; --sans: "Zen Kaku Gothic New", sans-serif; --mono: "JetBrains Mono", monospace;
   }
-  @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) { --bg: #f3efe4; --surface: #faf7ef; --surface-2: #fffdf7; --text: #1a191e; --sub: #5c5048; --mute: #8a8472; --line: #d8d2c2; --gold-soft: rgba(212, 138, 27, .12); }
-  }
-  :root[data-theme="light"] { --bg: #f3efe4; --surface: #faf7ef; --surface-2: #fffdf7; --text: #1a191e; --sub: #5c5048; --mute: #8a8472; --line: #d8d2c2; --gold-soft: rgba(212, 138, 27, .12); }
+  :root { color-scheme: dark; } /* always dark, whatever the device's setting */
 
   * { box-sizing: border-box; margin: 0; }
   body { min-height: 100vh; background: var(--bg); color: var(--text); font: 400 15px/1.6 var(--sans); display: flex; justify-content: center; padding: 28px 16px 40px; }
@@ -67,8 +64,6 @@
   .link:hover .arrow { transform: translateX(3px); color: var(--gold); }
 
   footer { margin-top: 28px; text-align: center; font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
-  .theme-btn { background: none; border: 1px solid var(--line); color: var(--mute); border-radius: 999px; padding: 3px 10px; font: inherit; letter-spacing: inherit; cursor: pointer; margin-top: 10px; }
-  .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
 
   @media (prefers-reduced-motion: reduce) { .link, .arrow { transition: none; } .link:hover { transform: none; } }
 </style>
@@ -91,7 +86,6 @@
 
   <footer>
     <div>© 2026 Teoh Zi Heng</div>
-    <button class="theme-btn" id="theme-btn" type="button">Light / Dark</button>
   </footer>
 </main>
 
@@ -102,7 +96,7 @@
 const LINKS = [
   { icon: "shark",     title: "Hunting Shark", tag: "My business", sub: "Portfolio websites for students & fresh grads", url: "https://huntingshark.my", featured: true },
   { icon: "avatar",    title: "My portfolio",  sub: "ziheng.my · experience, projects & resume", url: "https://www.ziheng.my" },
-  { icon: "whatsapp",  title: "WhatsApp",      sub: "Chat with me",                url: "https://wa.me/601166797276" },
+  { icon: "whatsapp",  title: "WhatsApp",      tag: "Hunting Shark", sub: "Business enquiries for Hunting Shark", url: "https://wa.me/601166797276" },
   { icon: "instagram", title: "Instagram",     sub: "@your_handle",                url: "" },   // ← e.g. "https://instagram.com/your_handle"
   { icon: "tiktok",    title: "TikTok",        sub: "@your_handle",                url: "" },   // ← e.g. "https://www.tiktok.com/@your_handle"
 ];
@@ -137,15 +131,6 @@ const img = new Image();
 img.alt = "Teoh Zi Heng";
 img.onload = () => { const a = document.getElementById("avatar"); a.textContent = ""; a.appendChild(img); };
 img.src = AVATAR;
-
-// light / dark switch, remembered on this device
-const root = document.documentElement;
-try { const t = localStorage.getItem("zh-links-theme"); if (t) root.dataset.theme = t; } catch { /* storage blocked */ }
-document.getElementById("theme-btn").addEventListener("click", () => {
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-  root.dataset.theme = dark ? "light" : "dark";
-  try { localStorage.setItem("zh-links-theme", root.dataset.theme); } catch { /* storage blocked */ }
-});
 </script>
 </body>
 </html>
