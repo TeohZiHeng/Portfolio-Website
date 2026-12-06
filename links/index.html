@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoh Zi Heng · Links</title>
+<meta name="description" content="Teoh Zi Heng: data analyst and founder of Hunting Shark. All my links in one place.">
+<meta property="og:title" content="Teoh Zi Heng · Links">
+<meta property="og:description" content="Data analyst · Founder of Hunting Shark. All my links in one place.">
+<meta property="og:image" content="https://www.ziheng.my/avatar.png">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="https://www.ziheng.my/avatar.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<!--
+  Link-in-bio page for ziheng.my. Upload this file as /links/index.html on ziheng.my,
+  so it opens at https://ziheng.my/links
+  Edit the LINKS list near the bottom to add, remove or reorder buttons.
+-->
+<style>
+  :root {
+    --bg: #0a0a0a; --surface: #151412; --surface-2: #1d1b18; --text: #f7f6f2; --sub: #b9b2a3; --mute: #7d776b;
+    --line: #2c2a26; --gold: #d48a1b; --gold-soft: rgba(212, 138, 27, .14);
+    --serif: "Shippori Mincho", serif; --sans: "Zen Kaku Gothic New", sans-serif; --mono: "JetBrains Mono", monospace;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { --bg: #f3efe4; --surface: #faf7ef; --surface-2: #fffdf7; --text: #1a191e; --sub: #5c5048; --mute: #8a8472; --line: #d8d2c2; --gold-soft: rgba(212, 138, 27, .12); }
+  }
+  :root[data-theme="light"] { --bg: #f3efe4; --surface: #faf7ef; --surface-2: #fffdf7; --text: #1a191e; --sub: #5c5048; --mute: #8a8472; --line: #d8d2c2; --gold-soft: rgba(212, 138, 27, .12); }
+
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; background: var(--bg); color: var(--text); font: 400 15px/1.6 var(--sans); display: flex; justify-content: center; padding: 28px 16px 40px; }
+  .wrap { width: 100%; max-width: 440px; }
+
+  /* top label, like the portfolio's edition strip */
+  .edition { display: flex; justify-content: space-between; font: 500 10.5px var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--mute); padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 26px; }
+
+  /* staff pass card */
+  .lanyard { width: 34px; height: 30px; margin: 0 auto -6px; background: linear-gradient(90deg, #8f1d22, #c23b32 50%, #8f1d22); border-radius: 0 0 4px 4px; position: relative; z-index: 1; }
+  .lanyard::after { content: ""; position: absolute; left: 50%; bottom: -8px; transform: translateX(-50%); width: 18px; height: 12px; border: 3px solid #9a9a9a; border-radius: 4px; background: var(--bg); }
+  .pass { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px 20px; text-align: center; position: relative; box-shadow: 0 24px 50px -30px rgba(0,0,0,.6); }
+  .pass-top { display: flex; justify-content: space-between; font: 700 10px var(--mono); letter-spacing: .16em; color: var(--gold); margin-bottom: 16px; }
+  .avatar { width: 108px; height: 108px; border-radius: 50%; margin: 0 auto 14px; overflow: hidden; border: 3px solid var(--gold); background: var(--surface-2); display: grid; place-items: center; font: 700 34px var(--serif); color: var(--gold); }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  h1 { font: 700 30px/1.15 var(--serif); letter-spacing: .01em; }
+  h1 em { font-style: italic; font-weight: 600; }
+  .role { font: 700 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-top: 8px; }
+  .bio { color: var(--sub); font-size: 14px; margin-top: 10px; }
+  .status { display: inline-flex; align-items: center; gap: 7px; margin-top: 14px; padding: 4px 12px; border-radius: 999px; background: var(--gold-soft); font: 500 11px var(--mono); letter-spacing: .06em; color: var(--text); }
+  .status i { width: 7px; height: 7px; border-radius: 50%; background: #3fbf6f; box-shadow: 0 0 0 3px rgba(63,191,111,.2); }
+
+  /* links */
+  .links { list-style: none; padding: 0; margin-top: 22px; display: grid; gap: 12px; }
+  .link { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); color: var(--text); text-decoration: none; transition: transform .18s ease, border-color .18s ease, background .18s ease; }
+  .link:hover, .link:focus-visible { transform: translateY(-2px); border-color: var(--gold); background: var(--surface-2); outline: none; }
+  .link.featured { border-color: var(--gold); background: linear-gradient(135deg, var(--gold-soft), var(--surface) 70%); }
+  .icon { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+  .icon svg { width: 26px; height: 26px; }
+  .icon svg.shark { width: 38px; height: auto; }
+  .icon img { width: 100%; height: 100%; object-fit: cover; }
+  .txt { flex: 1; min-width: 0; }
+  .txt b { display: block; font: 700 15px/1.3 var(--sans); }
+  .txt small { display: block; color: var(--mute); font-size: 12.5px; line-height: 1.35; margin-top: 2px; }
+  .tag { font: 700 9.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-left: 6px; }
+  .arrow { flex: none; color: var(--mute); font: 500 16px var(--mono); transition: transform .18s ease, color .18s ease; }
+  .link:hover .arrow { transform: translateX(3px); color: var(--gold); }
+
+  footer { margin-top: 28px; text-align: center; font: 500 10.5px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .theme-btn { background: none; border: 1px solid var(--line); color: var(--mute); border-radius: 999px; padding: 3px 10px; font: inherit; letter-spacing: inherit; cursor: pointer; margin-top: 10px; }
+  .theme-btn:hover { color: var(--gold); border-color: var(--gold); }
+
+  @media (prefers-reduced-motion: reduce) { .link, .arrow { transition: none; } .link:hover { transform: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="edition"><span>Links</span><span>Edition 2026</span></div>
+
+  <div class="lanyard" aria-hidden="true"></div>
+  <section class="pass">
+    <div class="pass-top" aria-hidden="true"><span>STAFF PASS</span><span>TZH-0225</span></div>
+    <div class="avatar" id="avatar">ZH</div>
+    <h1>Teoh <em>Zi Heng</em></h1>
+    <p class="role">Data Analyst · Founder, Hunting Shark</p>
+    <p class="bio">Turning data into decisions, and helping students get hired with portfolio websites.</p>
+    <span class="status"><i></i>Open to work · Malaysia</span>
+  </section>
+
+  <ul class="links" id="links"></ul>
+
+  <footer>
+    <div>© 2026 Teoh Zi Heng</div>
+    <button class="theme-btn" id="theme-btn" type="button">Light / Dark</button>
+  </footer>
+</main>
+
+<script>
+// ------------------------------------------------------------------
+// LINKS: edit here. A link with an empty url is hidden.
+// ------------------------------------------------------------------
+const LINKS = [
+  { icon: "shark",     title: "Hunting Shark", tag: "My business", sub: "Portfolio websites for students & fresh grads", url: "https://huntingshark.my", featured: true },
+  { icon: "avatar",    title: "My portfolio",  sub: "ziheng.my · experience, projects & resume", url: "https://www.ziheng.my" },
+  { icon: "whatsapp",  title: "WhatsApp",      sub: "Chat with me",                url: "https://wa.me/601166797276" },
+  { icon: "instagram", title: "Instagram",     sub: "@your_handle",                url: "" },   // ← e.g. "https://instagram.com/your_handle"
+  { icon: "tiktok",    title: "TikTok",        sub: "@your_handle",                url: "" },   // ← e.g. "https://www.tiktok.com/@your_handle"
+];
+const AVATAR = "https://www.ziheng.my/avatar.png";
+
+const ICONS = {
+  shark: `<svg class="shark" viewBox="0 0 200 124" aria-hidden="true"><g stroke="#0e2340" stroke-width="7" stroke-linejoin="round">
+    <path d="M42 64 L8 32 Q16 64 8 98 Z" fill="#1f6fb8"/><path d="M88 36 L106 6 Q118 22 126 34 Z" fill="#3d93db"/>
+    <path d="M36 64 C50 26 132 20 174 56 C182 64 180 74 172 80 C132 108 58 104 36 64 Z" fill="#3d93db"/></g>
+    <path d="M74 80 C102 92 146 88 168 78 C150 96 100 100 74 80 Z" fill="#fff3dc"/>
+    <circle cx="150" cy="55" r="9" fill="#0e2340"/><circle cx="153" cy="52" r="3" fill="#fff"/></svg>`,
+  whatsapp: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#25d366" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/>
+    <path fill="#fff" d="M8.6 7.2c.2-.4.4-.4.7-.4h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.5.7c-.1.2-.2.3 0 .6.6 1 1.5 1.9 2.6 2.5.3.2.5.1.6 0l.7-.8c.2-.2.4-.2.6-.1l1.8.9c.3.1.4.2.4.4 0 .6-.3 1.4-1 1.7-.6.3-1.6.5-3.4-.3-2-.9-3.6-2.7-4.2-3.8-.7-1.2-.8-2.3-.3-3.1z"/></svg>`,
+  instagram: `<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#feda75"/><stop offset=".35" stop-color="#fa7e1e"/><stop offset=".65" stop-color="#d62976"/><stop offset="1" stop-color="#4f5bd5"/></linearGradient></defs>
+    <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="url(#ig)" stroke-width="2.2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="url(#ig)" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.4" fill="#d62976"/></svg>`,
+  tiktok: `<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.3 10.5a4.2 4.2 0 1 0 3.7 4.2V3.5c.6 2.4 2.4 3.9 4.6 4.1" stroke="#25f4ee" transform="translate(-.8 -.6)"/>
+    <path d="M10.3 10.5a4.2 4.2 0 1 0 3.7 4.2V3.5c.6 2.4 2.4 3.9 4.6 4.1" stroke="#fe2c55" transform="translate(.8 .6)"/>
+    <path d="M10.3 10.5a4.2 4.2 0 1 0 3.7 4.2V3.5c.6 2.4 2.4 3.9 4.6 4.1" stroke="currentColor"/></g></svg>`,
+  avatar: `<img src="${AVATAR}" alt="">`,
+};
+
+document.getElementById("links").innerHTML = LINKS.filter(l => l.url).map(l => `
+  <li><a class="link${l.featured ? " featured" : ""}" href="${l.url}" target="_blank" rel="noopener">
+    <span class="icon">${ICONS[l.icon] || ""}</span>
+    <span class="txt"><b>${l.title}${l.tag ? `<span class="tag">${l.tag}</span>` : ""}</b><small>${l.sub}</small></span>
+    <span class="arrow" aria-hidden="true">→</span>
+  </a></li>`).join("");
+
+// avatar: falls back to "ZH" if the photo can't load
+const img = new Image();
+img.alt = "Teoh Zi Heng";
+img.onload = () => { const a = document.getElementById("avatar"); a.textContent = ""; a.appendChild(img); };
+img.src = AVATAR;
+
+// light / dark switch, remembered on this device
+const root = document.documentElement;
+try { const t = localStorage.getItem("zh-links-theme"); if (t) root.dataset.theme = t; } catch { /* storage blocked */ }
+document.getElementById("theme-btn").addEventListener("click", () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("zh-links-theme", root.dataset.theme); } catch { /* storage blocked */ }
+});
+</script>
+</body>
+</html>
